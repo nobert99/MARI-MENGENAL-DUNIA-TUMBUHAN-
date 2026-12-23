@@ -374,19 +374,11 @@ const defaultState = {
     answer: ''
   },
   profile: {
-<<<<<<< HEAD
     name: 'Masaria Laia',
     nim: '2411061013',
     prodi: 'Pendidikan Guru Pendidikan Anak Usia Dini (PGPAUD)',
     university: 'Universitas Pendidikan Ganesha (Undiksha)',
     email: 'masaria@student.undiksha.ac.id',
-=======
-    name: 'Ni Kadek Ayu Lestari',
-    nim: '2311031001',
-    prodi: 'Pendidikan Guru Sekolah Dasar (PGSD)',
-    university: 'Universitas Pendidikan Ganesha (Undiksha)',
-    email: 'pengembang@undiksha.ac.id',
->>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
     bio: 'Mahasiswa pengembang media pembelajaran IPA interaktif 3D untuk siswa kelas IV Sekolah Dasar.'
   },
   audioEnabled: true,
@@ -407,11 +399,7 @@ function loadState() {
 }
 
 function applyCustomMedia() {
-<<<<<<< HEAD
   const logoSrc = state.customLogo || LOGO_UNDIKSHA_SRC;
-=======
-  const logoSrc = state.customLogo || 'image_2.png';
->>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
   const hLogo = document.getElementById('header-logo-img');
   const sLogo = document.getElementById('sidebar-logo-img');
   if (hLogo) hLogo.src = logoSrc;
@@ -2165,34 +2153,6 @@ function renderNotesAndProfile(container) {
   `;
 }
 
-<<<<<<< HEAD
-=======
-function openEditProfileModal() {
-  openModal(`
-    <h3 class="text-xl font-extrabold text-deep mb-4">Perbarui Profil Pengembang</h3>
-    <div class="space-y-3 text-sm">
-      <input id="pf-name" value="${state.profile.name}" placeholder="Nama Lengkap" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
-      <input id="pf-nim" value="${state.profile.nim}" placeholder="NIM" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
-      <input id="pf-prodi" value="${state.profile.prodi}" placeholder="Program Studi" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
-      <input id="pf-email" value="${state.profile.email}" placeholder="Email" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
-      <textarea id="pf-bio" rows="3" class="w-full p-3 rounded-xl bg-cream border border-sage/40">${state.profile.bio}</textarea>
-      <button onclick="saveProfile()" class="w-full py-3 rounded-xl bg-forest text-white font-bold">Simpan Perubahan</button>
-    </div>
-  `);
-}
-
-function saveProfile() {
-  state.profile.name = document.getElementById('pf-name').value;
-  state.profile.nim = document.getElementById('pf-nim').value;
-  state.profile.prodi = document.getElementById('pf-prodi').value;
-  state.profile.email = document.getElementById('pf-email').value;
-  state.profile.bio = document.getElementById('pf-bio').value;
-  saveState();
-  closeModal();
-  renderNotesAndProfile(document.getElementById('app-view'));
-  showToast('Profil pengembang diperbarui!', 'success');
-}
->>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
 
 /* ==========================================================================
    CONFETTI EFFECT
