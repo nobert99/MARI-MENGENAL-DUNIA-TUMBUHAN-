@@ -347,12 +347,15 @@
 
 <script>
 /* ==========================================================================
+<<<<<<< HEAD
    KONFIGURASI GAMBAR (Ganti dengan path/nama file milik Anda sendiri)
    ========================================================================== */
 const LOGO_UNDIKSHA_SRC = 'logo-undiksha.png'; // <-- Ganti dengan file logo Undiksha Anda
 const FOTO_PROFIL_SRC = 'foto-profil.jpg';     // <-- Ganti dengan file foto profil Anda
 
 /* ==========================================================================
+=======
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
    STATE MANAGEMENT & LOCALSTORAGE
    ========================================================================== */
 const STORAGE_KEY = 'botanical_learning_v1';
@@ -371,11 +374,19 @@ const defaultState = {
     answer: ''
   },
   profile: {
+<<<<<<< HEAD
     name: 'Masaria Laia',
     nim: '2411061013',
     prodi: 'Pendidikan Guru Pendidikan Anak Usia Dini (PGPAUD)',
     university: 'Universitas Pendidikan Ganesha (Undiksha)',
     email: 'masaria@student.undiksha.ac.id',
+=======
+    name: 'Ni Kadek Ayu Lestari',
+    nim: '2311031001',
+    prodi: 'Pendidikan Guru Sekolah Dasar (PGSD)',
+    university: 'Universitas Pendidikan Ganesha (Undiksha)',
+    email: 'pengembang@undiksha.ac.id',
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
     bio: 'Mahasiswa pengembang media pembelajaran IPA interaktif 3D untuk siswa kelas IV Sekolah Dasar.'
   },
   audioEnabled: true,
@@ -396,7 +407,11 @@ function loadState() {
 }
 
 function applyCustomMedia() {
+<<<<<<< HEAD
   const logoSrc = state.customLogo || LOGO_UNDIKSHA_SRC;
+=======
+  const logoSrc = state.customLogo || 'image_2.png';
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
   const hLogo = document.getElementById('header-logo-img');
   const sLogo = document.getElementById('sidebar-logo-img');
   if (hLogo) hLogo.src = logoSrc;
@@ -2088,7 +2103,11 @@ function renderNotesAndProfile(container) {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div class="flex items-center gap-3">
             <img
+<<<<<<< HEAD
               src="${state.customLogo || LOGO_UNDIKSHA_SRC}"
+=======
+              src="${state.customLogo || 'image_2.png'}"
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
               onerror="this.src='https://placehold.co/64x64/183A2D/E6BD62?text=UNDIKSHA'"
               alt="Logo Undiksha"
               class="w-14 h-14 rounded-xl bg-white p-1 border border-sage/40 object-contain shadow-sm"
@@ -2098,18 +2117,41 @@ function renderNotesAndProfile(container) {
               <h3 class="text-xl font-extrabold text-deep">${state.profile.university}</h3>
             </div>
           </div>
+<<<<<<< HEAD
+=======
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-cream hover:bg-sage/25 border border-sage/40 text-xs font-bold text-deep transition flex items-center gap-1.5">
+              <i class="fa-solid fa-image text-forest"></i> Ubah Logo
+              <input type="file" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event, 'logo')" />
+            </label>
+            <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-cream hover:bg-forest hover:text-white border border-sage/40 text-xs font-bold transition">
+              <i class="fa-solid fa-pen mr-1"></i> Edit Profil
+            </button>
+          </div>
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div class="flex flex-col items-center gap-3">
             <div class="w-44 h-44 rounded-3xl overflow-hidden shadow-card border-4 border-cream bg-sage/20">
               <img
+<<<<<<< HEAD
                 src="${state.customPhoto || FOTO_PROFIL_SRC}"
+=======
+                src="${state.customPhoto || 'image_18fa18.jpg'}"
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
                 onerror="this.src='https://placehold.co/220x220/A5B99F/183A2D?text=Pengembang'"
                 alt="Foto Pengembang"
                 class="w-full h-full object-cover object-top"
               />
             </div>
+<<<<<<< HEAD
+=======
+            <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-forest text-white hover:bg-deep text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-camera text-gold"></i> Ubah Foto Profil
+              <input type="file" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event, 'photo')" />
+            </label>
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
           </div>
           <div class="md:col-span-2 space-y-2 text-sm">
             <div class="text-2xl font-extrabold text-deep">${state.profile.name}</div>
@@ -2123,6 +2165,34 @@ function renderNotesAndProfile(container) {
   `;
 }
 
+<<<<<<< HEAD
+=======
+function openEditProfileModal() {
+  openModal(`
+    <h3 class="text-xl font-extrabold text-deep mb-4">Perbarui Profil Pengembang</h3>
+    <div class="space-y-3 text-sm">
+      <input id="pf-name" value="${state.profile.name}" placeholder="Nama Lengkap" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-nim" value="${state.profile.nim}" placeholder="NIM" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-prodi" value="${state.profile.prodi}" placeholder="Program Studi" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-email" value="${state.profile.email}" placeholder="Email" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <textarea id="pf-bio" rows="3" class="w-full p-3 rounded-xl bg-cream border border-sage/40">${state.profile.bio}</textarea>
+      <button onclick="saveProfile()" class="w-full py-3 rounded-xl bg-forest text-white font-bold">Simpan Perubahan</button>
+    </div>
+  `);
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('pf-name').value;
+  state.profile.nim = document.getElementById('pf-nim').value;
+  state.profile.prodi = document.getElementById('pf-prodi').value;
+  state.profile.email = document.getElementById('pf-email').value;
+  state.profile.bio = document.getElementById('pf-bio').value;
+  saveState();
+  closeModal();
+  renderNotesAndProfile(document.getElementById('app-view'));
+  showToast('Profil pengembang diperbarui!', 'success');
+}
+>>>>>>> 7c26713408b0029eb5c8dc1269439b018289897b
 
 /* ==========================================================================
    CONFETTI EFFECT
