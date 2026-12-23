@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mengenal Tumbuhan di Sekitar Kita — Premium 3D Botanical Learning</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Font Awesome for Crisp Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#234B3B',
+            deep: '#183A2D',
+            sage: '#A5B99F',
+            cream: '#F7F6EF',
+            earth: '#8B735E',
+            gold: '#E6BD62',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Manrope"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(24, 58, 45, 0.08)',
+            card: '0 4px 20px -2px rgba(24, 58, 45, 0.06)',
+            glow: '0 0 25px rgba(230, 189, 98, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --forest: #234B3B;
+      --deep: #183A2D;
+      --sage: #A5B99F;
+      --cream: #F7F6EF;
+      --earth: #8B735E;
+      --gold: #E6BD62;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+      background-color: var(--cream);
+      color: var(--deep);
+      overflow-x: hidden;
+    }
+
+    /* Subtle Organic Pattern Background */
+    .bg-botanical-cream {
+      background-color: #F7F6EF;
+      background-image:
+        radial-gradient(rgba(35, 75, 59, 0.04) 1px, transparent 1px),
+        radial-gradient(rgba(165, 185, 159, 0.08) 2px, transparent 2px);
+      background-size: 32px 32px, 64px 64px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* Focus Mode: Hides decorative ornaments & sidebar for distraction-free reading */
+    body.focus-mode .decorative-el { opacity: 0 !important; pointer-events: none !important; display: none !important; }
+    body.focus-mode #sidebar { transform: translateX(-100%); }
+    body.focus-mode #main-content { margin-left: 0 !important; max-width: 960px; margin-right: auto; margin-left: auto !important; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F7F6EF; }
+    ::-webkit-scrollbar-thumb { background: #A5B99F; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #234B3B; }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes driftX {
+      0% { transform: translateX(-10%); }
+      50% { transform: translateX(10%); }
+      100% { transform: translateX(-10%); }
+    }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+    .animate-pulse-soft { animation: pulseSoft 4s ease-in-out infinite; }
+    .animate-drift { animation: driftX 20s ease-in-out infinite; }
+
+    /* Transitions */
+    .page-section {
+      animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Game & 3D Canvas sizing */
+    .canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 1.25rem;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      animation: slideInRight 0.3s ease-out;
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Card Hover Lift */
+    .card-lift {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -12px rgba(24, 58, 45, 0.14);
+    }
+  </style>
+</head>
+<body class="bg-botanical-cream min-h-screen text-deep antialiased">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-deep/40 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Top Header Navigation -->
+  <header class="fixed top-0 left-0 right-0 h-16 bg-white/90 backdrop-blur-md border-b border-sage/30 z-40 px-3 sm:px-6 flex items-center justify-between gap-2 shadow-sm">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button onclick="toggleSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-cream hover:bg-sage/20 flex items-center justify-center text-forest transition" aria-label="Menu Navigasi">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+      <div onclick="navigate('home')" class="flex items-center gap-2.5 cursor-pointer group min-w-0">
+        <!-- Logo Undiksha di Kiri Atas Header/Dashboard -->
+        <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-card border border-sage/40 group-hover:scale-105 transition shrink-0 overflow-hidden">
+          <img
+            id="header-logo-img"
+            src="image_2.png"
+            onerror="this.src='https://placehold.co/80x80/183A2D/E6BD62?text=UNDIKSHA'"
+            alt="Logo Undiksha"
+            class="w-full h-full object-contain rounded-lg"
+          />
+        </div>
+        <div class="leading-tight truncate">
+          <h1 class="font-extrabold text-sm sm:text-base text-forest tracking-tight truncate">MENGENAL TUMBUHAN</h1>
+          <p class="text-[11px] text-earth font-medium hidden sm:block">IPA Kelas IV SD • 3D Botanical Lab</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Search Bar -->
+    <div class="hidden md:flex items-center relative flex-1 max-w-sm mx-4">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-earth/70 text-sm"></i>
+      <input
+        id="global-search"
+        type="text"
+        placeholder="Cari materi, tumbuhan, istilah..."
+        oninput="handleSearch(this.value)"
+        class="w-full pl-9 pr-4 py-2 rounded-xl bg-cream border border-sage/40 text-sm text-deep placeholder:text-earth/60 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest transition"
+      />
+      <div id="search-results" class="absolute top-12 left-0 right-0 bg-white rounded-2xl shadow-soft border border-sage/30 max-h-80 overflow-y-auto hidden z-50 p-2"></div>
+    </div>
+
+    <!-- Header Controls: Progress, Audio, Focus Mode -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="hidden sm:flex items-center gap-2 bg-cream px-3 py-1.5 rounded-xl border border-sage/30" title="Progres Belajar Keseluruhan">
+        <div class="w-16 h-2 bg-sage/30 rounded-full overflow-hidden">
+          <div id="header-progress-bar" class="h-full bg-forest rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="header-progress-text" class="text-xs font-bold text-forest">0%</span>
+      </div>
+
+      <button id="audio-toggle-btn" onclick="toggleAudio()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-cream hover:bg-sage/20 border border-sage/40 text-forest text-xs font-semibold flex items-center gap-1.5 transition" title="Audio Narasi Bahasa Indonesia">
+        <i id="audio-icon" class="fa-solid fa-volume-high text-forest"></i>
+        <span class="hidden sm:inline" id="audio-label">Audio ON</span>
+      </button>
+
+      <button id="focus-toggle-btn" onclick="toggleFocusMode()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-cream hover:bg-sage/20 border border-sage/40 text-forest text-xs font-semibold flex items-center gap-1.5 transition" title="Mode Fokus Belajar">
+        <i class="fa-solid fa-book-open-reader text-forest"></i>
+        <span class="hidden sm:inline">Fokus</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-sage/30 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col justify-between overflow-y-auto">
+    <div class="p-4 space-y-1.5">
+      <!-- Brand / Logo Strip di Sidebar Dashboard -->
+      <div class="flex items-center gap-2.5 px-3 py-2.5 mb-2 rounded-2xl bg-cream/80 border border-sage/30">
+        <img
+          id="sidebar-logo-img"
+          src="image_2.png"
+          onerror="this.src='https://placehold.co/64x64/183A2D/E6BD62?text=U'"
+          alt="Logo Undiksha"
+          class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-sage/30 shrink-0"
+        />
+        <div class="min-w-0 leading-tight">
+          <div class="text-xs font-extrabold text-forest truncate">Undiksha</div>
+          <div class="text-[10px] text-earth truncate">Dashboard Belajar</div>
+        </div>
+      </div>
+      <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-earth/70 mb-2">Menu Utama</p>
+      <button onclick="navigate('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-house w-5 text-center text-forest"></i> Beranda
+      </button>
+      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-map-location-dot w-5 text-center text-forest"></i> Dashboard & Peta
+      </button>
+      <button onclick="navigate('modules')" data-nav="modules" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-book-open w-5 text-center text-forest"></i> 9 Modul Materi
+      </button>
+      <button onclick="navigate('explore')" data-nav="explore" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-cube w-5 text-center text-forest"></i> Eksplorasi Taman 3D
+      </button>
+      <button onclick="navigate('games')" data-nav="games" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-gamepad w-5 text-center text-forest"></i> 6 Game Edukasi
+      </button>
+      <button onclick="navigate('quiz')" data-nav="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+        <i class="fa-solid fa-clipboard-question w-5 text-center text-forest"></i> Kuis & Evaluasi (20)
+      </button>
+
+      <div class="pt-4 mt-4 border-t border-sage/30 space-y-1.5">
+        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-earth/70 mb-2">Sumber & Catatan</p>
+        <button onclick="navigate('glossary')" data-nav="glossary" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+          <i class="fa-solid fa-spell-check w-5 text-center text-forest"></i> Glosarium & Galeri
+        </button>
+        <button onclick="navigate('notes')" data-nav="notes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-deep hover:bg-cream transition">
+          <i class="fa-solid fa-pen-to-square w-5 text-center text-forest"></i> Catatan, Refleksi & Profil
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Mini Badge Card -->
+    <div class="p-4 border-t border-sage/30 bg-cream/60">
+      <div class="bg-white rounded-2xl p-3.5 border border-sage/30 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-forest flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-gold"></i> Bintang Kamu
+          </span>
+          <span id="sidebar-stars" class="text-sm font-extrabold text-deep">0</span>
+        </div>
+        <div class="w-full bg-cream rounded-full h-2 overflow-hidden mb-2">
+          <div id="sidebar-progress-bar" class="bg-gradient-to-r from-forest to-sage h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-[11px] text-earth">Selesaikan modul, game & kuis untuk membuka semua lencana!</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main id="main-content" class="pt-16 lg:ml-64 min-h-screen transition-all duration-300 relative">
+    <!-- Decorative Floating Leaves (Hidden in Focus Mode) -->
+    <div class="decorative-el fixed top-24 right-8 w-32 h-32 opacity-10 pointer-events-none z-0 animate-float">
+      <svg viewBox="0 0 100 100" fill="#234B3B"><path d="M50 5C25 25 15 50 15 70C15 88 31 95 50 95C69 95 85 88 85 70C85 50 75 25 50 5Z"/></svg>
+    </div>
+
+    <div id="app-view" class="relative z-10 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto"></div>
+
+    <!-- Footer -->
+    <footer class="mt-16 bg-deep text-cream/90 border-t border-forest/40 relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-sage/20 flex items-center justify-center">
+              <i class="fa-solid fa-leaf text-gold text-lg"></i>
+            </div>
+            <span class="font-extrabold text-white tracking-tight">MENGENAL TUMBUHAN</span>
+          </div>
+          <p class="text-sm text-sage leading-relaxed">
+            Platform web pembelajaran IPA interaktif kelas IV SD bertema <em>Premium 3D Botanical Learning Experience</em> untuk membantu siswa memahami dunia tumbuhan secara menyenangkan dan ilmiah.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-3 text-sm uppercase tracking-wider">Navigasi Cepat</h4>
+          <ul class="space-y-2 text-sm text-sage">
+            <li><button onclick="navigate('dashboard')" class="hover:text-gold transition">Dashboard & Peta Belajar</button></li>
+            <li><button onclick="navigate('modules')" class="hover:text-gold transition">9 Modul Materi Lengkap</button></li>
+            <li><button onclick="navigate('explore')" class="hover:text-gold transition">Eksplorasi Taman 3D</button></li>
+            <li><button onclick="navigate('games')" class="hover:text-gold transition">6 Game Edukasi Interaktif</button></li>
+            <li><button onclick="navigate('quiz')" class="hover:text-gold transition">Kuis & Evaluasi 20 Soal</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-3 text-sm uppercase tracking-wider">Institusi Pengembang</h4>
+          <p class="text-sm text-sage mb-2">Universitas Pendidikan Ganesha (Undiksha)</p>
+          <p class="text-xs text-cream/60">Singaraja, Bali, Indonesia • Kurikulum Merdeka IPA Kelas IV SD</p>
+          <div class="mt-4 flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-forest text-xs font-semibold text-gold border border-gold/30">
+              <i class="fa-solid fa-seedling mr-1"></i> Peduli Lingkungan
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 py-4 text-center text-xs text-sage/80">
+        &copy; 2026 Mengenal Tumbuhan di Sekitar Kita — Premium 3D Botanical Learning Platform. Seluruh progres tersimpan otomatis di perangkat Anda.
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-deep/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-content" class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-sage/30 p-6 relative animate-float" style="animation: fadeInUp 0.25s ease-out;">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream hover:bg-sage/30 flex items-center justify-center text-deep transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+<script>
+/* ==========================================================================
+   STATE MANAGEMENT & LOCALSTORAGE
+   ========================================================================== */
+const STORAGE_KEY = 'botanical_learning_v1';
+
+const defaultState = {
+  currentPage: 'home',
+  currentModuleId: 1,
+  completedModules: [],
+  playedGames: [],
+  bestQuizScore: 0,
+  quizHistory: [],
+  stars: 0,
+  notes: '',
+  reflection: {
+    checks: [false, false, false, false],
+    answer: ''
+  },
+  profile: {
+    name: 'Ni Kadek Ayu Lestari',
+    nim: '2311031001',
+    prodi: 'Pendidikan Guru Sekolah Dasar (PGSD)',
+    university: 'Universitas Pendidikan Ganesha (Undiksha)',
+    email: 'pengembang@undiksha.ac.id',
+    bio: 'Mahasiswa pengembang media pembelajaran IPA interaktif 3D untuk siswa kelas IV Sekolah Dasar.'
+  },
+  audioEnabled: true,
+  focusMode: false
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { ...defaultState, ...parsed, reflection: { ...defaultState.reflection, ...(parsed.reflection || {}) }, profile: { ...defaultState.profile, ...(parsed.profile || {}) } };
+    }
+  } catch (e) { console.warn('LocalStorage error:', e); }
+  return JSON.parse(JSON.stringify(defaultState));
+}
+
+function applyCustomMedia() {
+  const logoSrc = state.customLogo || 'image_2.png';
+  const hLogo = document.getElementById('header-logo-img');
+  const sLogo = document.getElementById('sidebar-logo-img');
+  if (hLogo) hLogo.src = logoSrc;
+  if (sLogo) sLogo.src = logoSrc;
+}
+
+function handleLocalImageUpload(event, target) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    if (target === 'logo') {
+      state.customLogo = e.target.result;
+      applyCustomMedia();
+      saveState();
+      showToast('Logo berhasil diperbarui!', 'success');
+    } else if (target === 'photo') {
+      state.customPhoto = e.target.result;
+      saveState();
+      showToast('Foto profil berhasil diperbarui!', 'success');
+    }
+    if (state.currentPage === 'notes') {
+      renderNotesAndProfile(document.getElementById('app-view'));
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) { console.warn('Save error:', e); }
+  updateGlobalUI();
+}
+
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const colors = type === 'success' ? 'bg-forest text-white border-gold/40' : type === 'warn' ? 'bg-gold text-deep border-earth/30' : 'bg-deep text-white border-sage/40';
+  el.className = `toast px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2.5 ${colors}`;
+  el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-gold' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-info text-sage'}"></i><span>${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = 'all 0.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+/* ==========================================================================
+   AUDIO NARASI (Web Speech API Bahasa Indonesia)
+   ========================================================================== */
+function speakText(text) {
+  if (!state.audioEnabled) {
+    showToast('Audio sedang dimatikan. Aktifkan di header!', 'warn');
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    showToast('Browser tidak mendukung narasi suara.', 'warn');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const cleanText = text.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = 'id-ID';
+  utter.rate = 0.95;
+  utter.pitch = 1.05;
+  window.speechSynthesis.speak(utter);
+  showToast('Membacakan narasi materi...', 'info');
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function toggleAudio() {
+  state.audioEnabled = !state.audioEnabled;
+  if (!state.audioEnabled) stopSpeech();
+  saveState();
+  showToast(state.audioEnabled ? 'Audio narasi diaktifkan' : 'Audio narasi dinonaktifkan', 'info');
+}
+
+function toggleFocusMode() {
+  state.focusMode = !state.focusMode;
+  document.body.classList.toggle('focus-mode', state.focusMode);
+  const btn = document.getElementById('focus-toggle-btn');
+  if (btn) {
+    btn.classList.toggle('bg-forest', state.focusMode);
+    btn.classList.toggle('text-white', state.focusMode);
+  }
+  showToast(state.focusMode ? 'Mode Fokus Belajar Aktif' : 'Mode Fokus Dimatikan', 'info');
+}
+
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  const isOpen = force !== undefined ? force : sb.classList.contains('-translate-x-full');
+  sb.classList.toggle('-translate-x-full', !isOpen);
+  bd.classList.toggle('hidden', !isOpen);
+}
+
+/* ==========================================================================
+   DATA: 9 MODUL MATERI LENGKAP
+   ========================================================================== */
+const MODULES = [
+  {
+    id: 1,
+    title: 'Mengenal Tumbuhan',
+    subtitle: 'Tumbuhan sebagai makhluk hidup di sekitar kita',
+    icon: 'fa-seedling',
+    color: 'from-forest to-deep',
+    summary: 'Tumbuhan adalah makhluk hidup ciptaan Tuhan yang memiliki peran sangat penting bagi kehidupan di Bumi. Berbeda dengan benda mati, tumbuhan dapat tumbuh, bernapas, membutuhkan makanan, dan berkembang biak.',
+    narration: 'Modul 1: Mengenal Tumbuhan. Tumbuhan adalah makhluk hidup yang dapat tumbuh dari biji menjadi tanaman muda lalu dewasa. Tumbuhan membutuhkan air, cahaya matahari, udara, dan tanah untuk hidup serta sangat bermanfaat bagi manusia dan hewan.',
+    sections: [
+      { heading: 'Ciri-Ciri Tumbuhan sebagai Makhluk Hidup', points: ['Dapat tumbuh dan bertambah tinggi (dari biji → kecambah → tanaman muda → dewasa).', 'Membutuhkan air, udara, cahaya matahari, dan unsur hara.', 'Mampu membuat makanan sendiri melalui proses fotosintesis.', 'Dapat berkembang biak untuk melestarikan jenisnya.', 'Peka terhadap rangsangan (contoh: daun putri malu mengatup saat disentuh).'] },
+      { heading: 'Perbedaan Tumbuhan dengan Benda Mati', points: ['Tumbuhan bernapas dan tumbuh besar, sedangkan batu atau kursi tidak.', 'Tumbuhan berkembang biak menghasilkan tumbuhan baru.', 'Tumbuhan akan layu dan mati jika tidak mendapat air serta cahaya.'] },
+      { heading: 'Manfaat Awal Tumbuhan bagi Kehidupan', points: ['Menghasilkan oksigen (O₂) untuk bernapas.', 'Menjadi sumber makanan bagi manusia dan hewan.', 'Menyejukkan udara dan memperindah lingkungan sekitar.'] }
+    ],
+    quickQ: { q: 'Manakah yang merupakan ciri tumbuhan sebagai makhluk hidup?', opts: ['Tidak membutuhkan air', 'Dapat tumbuh dan berkembang biak', 'Terbuat dari plastik', 'Tidak pernah berubah ukuran'], ans: 1 }
+  },
+  {
+    id: 2,
+    title: 'Kebutuhan Tumbuhan',
+    subtitle: 'Air, cahaya matahari, udara, unsur hara, tanah & suhu',
+    icon: 'fa-sun-plant-wilt',
+    color: 'from-emerald-700 to-forest',
+    summary: 'Agar tumbuh subur dan sehat, tumbuhan memerlukan beberapa kebutuhan penting dari lingkungan sekitarnya. Jika salah satu kebutuhan tidak terpenuhi, pertumbuhan tumbuhan akan terganggu.',
+    narration: 'Modul 2: Kebutuhan Tumbuhan. Tumbuhan memerlukan air, cahaya matahari, udara, unsur hara, tanah atau media tanam, serta suhu yang sesuai. Cobalah simulasi kondisi lingkungan untuk melihat perbedaannya!',
+    sections: [
+      { heading: '6 Kebutuhan Utama Tumbuhan', points: ['Air: melarutkan unsur hara dan bahan utama fotosintesis. Kekurangan air menyebabkan layu.', 'Cahaya Matahari: sumber energi untuk membuat makanan. Kurang cahaya membuat batang kurus & pucat.', 'Udara (CO₂): diserap daun melalui stomata untuk fotosintesis.', 'Unsur Hara / Pupuk: zat gizi bagi tumbuhan agar subur dan berbuah lebat.', 'Tanah / Media Tanam: tempat akar menancap kuat dan menyerap air.', 'Suhu & Lingkungan: suhu yang sesuai membantu tanaman tumbuh optimal.'] }
+    ],
+    hasSimulation: 'environment',
+    quickQ: { q: 'Apa akibatnya jika tanaman tidak mendapat cahaya matahari dalam waktu lama?', opts: ['Daun menjadi lebih hijau tua', 'Batang kurus, pucat, dan pertumbuhan terganggu', 'Langsung berbuah lebat', 'Akar berubah menjadi batu'], ans: 1 }
+  },
+  {
+    id: 3,
+    title: 'Bagian-Bagian Tumbuhan',
+    subtitle: 'Akar, batang, daun, bunga, buah & biji',
+    icon: 'fa-tree',
+    color: 'from-forest to-sage',
+    summary: 'Setiap bagian tumbuhan memiliki bentuk, ciri, dan fungsi khusus yang saling bekerja sama menjaga kelangsungan hidup tumbuhan.',
+    narration: 'Modul 3: Bagian-Bagian Tumbuhan. Ada lima bagian utama tumbuhan yaitu akar, batang, daun, bunga, serta buah dan biji. Putar model tanaman 3D dan klik setiap bagiannya untuk mempelajari lebih lanjut!',
+    sections: [
+      { heading: '1. Akar', points: ['Pengertian: bagian tumbuhan yang umumnya tumbuh di dalam tanah.', 'Fungsi: menyerap air & zat hara, serta memperkokoh berdirinya tumbuhan.', 'Jenis: Akar serabut (padi, jagung, kelapa) dan Akar tunggang (mangga, jambu, wortel).', 'Manfaat: bahan pangan seperti singkong dan wortel, serta pencegah erosi tanah.'] },
+      { heading: '2. Batang', points: ['Pengertian: bagian tumbuhan yang menopang daun, bunga, dan buah.', 'Fungsi: mengalirkan air dari akar ke daun serta mengedarkan hasil fotosintesis.', 'Jenis: Batang berkayu (mangga, jati), batang basah (bayam, pisang), batang rumput (padi, tebu).', 'Manfaat: bahan bangunan, kertas, dan makanan (tebu, sagu).'] },
+      { heading: '3. Daun', points: ['Pengertian: bagian tumbuhan berwarna hijau karena mengandung klorofil.', 'Fungsi: tempat terjadinya fotosintesis dan penguapan air.', 'Bentuk tulang daun: Menyirip (mangga), Menjari (singkong, pepaya), Sejajar (jagung, padi), Melengkung (sirih).'] },
+      { heading: '4. Bunga', points: ['Pengertian: bagian tumbuhan yang berfungsi sebagai alat perkembangbiakan generatif.', 'Bagian bunga: kelopak, mahkota, benang sari (alat jantan), putik (alat betina), tangkai bunga.', 'Contoh: bunga sepatu, mawar, matahari.'] },
+      { heading: '5. Buah dan Biji', points: ['Fungsi Buah: melindungi biji dan menyimpan cadangan makanan.', 'Fungsi Biji: calon tumbuhan baru (dikotil berkeping dua seperti mangga, monokotil berkeping satu seperti jagung).'] }
+    ],
+    hasSimulation: 'plant3d',
+    quickQ: { q: 'Bagian tumbuhan yang berfungsi sebagai tempat utama fotosintesis adalah...', opts: ['Akar', 'Batang', 'Daun', 'Biji'], ans: 2 }
+  },
+  {
+    id: 4,
+    title: 'Proses Fotosintesis',
+    subtitle: 'Cara tumbuhan memasak makanannya sendiri',
+    icon: 'fa-sun',
+    color: 'from-amber-600 to-forest',
+    summary: 'Fotosintesis adalah proses pembuatan makanan oleh tumbuhan hijau dengan bantuan cahaya matahari. Proses ini sangat penting karena menghasilkan gula (energi) dan oksigen bagi seluruh makhluk hidup.',
+    narration: 'Modul 4: Proses Fotosintesis. Akar menyerap air dari tanah, lalu batang mengalirkan ke daun. Daun menangkap cahaya matahari dan menyerap karbon dioksida. Hasilnya adalah gula sebagai makanan tumbuhan dan oksigen yang dilepaskan ke udara.',
+    sections: [
+      { heading: 'Bahan & Hasil Fotosintesis', points: ['Bahan: Air (H₂O) dari akar + Karbon dioksida (CO₂) dari udara + Cahaya Matahari + Klorofil.', 'Tempat terjadi: Di daun (terutama pada bagian kloroplas).', 'Hasil: Gula/Glukosa (sebagai sumber energi tumbuhan) + Oksigen (O₂) yang dilepas ke udara.'] }
+    ],
+    hasSimulation: 'photosynthesis',
+    quickQ: { q: 'Gas bermanfaat yang dilepaskan tumbuhan ke udara sebagai hasil fotosintesis adalah...', opts: ['Karbon dioksida', 'Asap', 'Oksigen', 'Nitrogen'], ans: 2 }
+  },
+  {
+    id: 5,
+    title: 'Macam-Macam Tumbuhan',
+    subtitle: 'Pengelompokan tumbuhan berdasarkan ciri yang terlihat',
+    icon: 'fa-layer-group',
+    color: 'from-deep to-earth',
+    summary: 'Tumbuhan di sekitar kita sangat beragam. Kita dapat mengelompokkannya berdasarkan bentuk batang, keberadaan bunga dan buah, maupun tempat hidupnya. Satu tumbuhan bisa memiliki lebih dari satu ciri!',
+    narration: 'Modul 5: Macam-Macam Tumbuhan. Tumbuhan dapat dikelompokkan menjadi tumbuhan berbunga, berbuah, pohon besar, tanaman kecil, tumbuhan merambat, tumbuhan air, dan tumbuhan tempat kering.',
+    sections: [
+      { heading: 'Kelompok Tumbuhan di Sekitar Kita', points: ['Tumbuhan Berbunga: mawar, bunga sepatu, matahari, anggrek.', 'Tumbuhan Berbuah: mangga, jambu, jeruk, pisang, cabai.', 'Pohon Besar: beringin, kelapa, mangga, jati.', 'Tanaman Kecil / Semak: bayam, cabai, kemangi.', 'Tumbuhan Merambat: sirih, anggur, labu, melon.', 'Tumbuhan Air: teratai, eceng gondok, kangkung air.', 'Tumbuhan Tempat Kering: kaktus, lidah buaya, kurma.'] },
+      { heading: 'Tahukah Kamu?', points: ['Pohon mangga termasuk pohon besar, sekaligus tumbuhan berbunga dan berbuah!'] }
+    ],
+    quickQ: { q: 'Contoh tumbuhan yang hidup di air adalah...', opts: ['Kaktus', 'Teratai', 'Pohon Jati', 'Singkong'], ans: 1 }
+  },
+  {
+    id: 6,
+    title: 'Cara Tumbuhan Berkembang Biak',
+    subtitle: 'Generatif (biji) & Vegetatif (bagian tubuh)',
+    icon: 'fa-arrows-spin',
+    color: 'from-forest to-emerald-600',
+    summary: 'Berkembang biak artinya menghasilkan tumbuhan baru agar tidak punah. Tumbuhan berkembang biak dengan dua cara utama, yaitu generatif (melalui biji/kawin) dan vegetatif (tanpa kawin).',
+    narration: 'Modul 6: Cara Tumbuhan Berkembang Biak. Secara generatif melalui penyerbukan, pembuahan, biji, dan perkecambahan. Secara vegetatif melalui tunas, umbi batang, umbi lapis, rimpang, stek batang, dan cangkok.',
+    sections: [
+      { heading: 'A. Perkembangbiakan Generatif', points: ['Urutan proses: Penyerbukan → Pembuahan → Pembentukan Biji → Perkecambahan → Tanaman Baru.', 'Contoh tumbuhan: Mangga, jagung, padi, kacang hijau, jeruk.'] },
+      { heading: 'B. Perkembangbiakan Vegetatif', points: ['Tunas: Pisang, bambu, tebu.', 'Umbi Batang: Kentang, ubi jalar.', 'Umbi Lapis: Bawang merah, bawang putih.', 'Rimpang (Rhizoma): Jahe, kunyit, lengkuas.', 'Stek Batang: Singkong, mawar.', 'Cangkok: Mangga, jambu air, jeruk.'] }
+    ],
+    quickQ: { q: 'Tumbuhan jahe dan kunyit berkembang biak dengan cara vegetatif menggunakan...', opts: ['Biji', 'Tunas', 'Rimpang', 'Umbi lapis'], ans: 2 }
+  },
+  {
+    id: 7,
+    title: 'Manfaat Tumbuhan',
+    subtitle: 'Peran penting tumbuhan dalam kehidupan sehari-hari',
+    icon: 'fa-hand-holding-heart',
+    color: 'from-earth to-forest',
+    summary: 'Hampir semua kebutuhan manusia dan hewan bergantung pada tumbuhan. Oleh karena itu, melestarikan tumbuhan berarti menjaga masa depan kita bersama.',
+    narration: 'Modul 7: Manfaat Tumbuhan. Tumbuhan bermanfaat sebagai sumber makanan, penghasil oksigen, bahan obat-obatan, bahan bangunan, bahan pakaian, tempat hidup hewan, dan penjaga keseimbangan lingkungan.',
+    sections: [
+      { heading: '7 Manfaat Utama Tumbuhan', points: ['Sumber Makanan: padi, jagung, buah-buahan, sayuran.', 'Penghasil Oksigen: menyegarkan udara untuk bernapas.', 'Bahan Obat-obatan: jahe, kunyit, temulawak, lidah buaya.', 'Bahan Bangunan & Perabot: kayu jati, mahoni, bambu.', 'Bahan Pakaian: serat kapas menjadi kain katun.', 'Tempat Hidup Hewan: burung bersarang di pohon, serangga di daun.', 'Menjaga Lingkungan: mencegah banjir, tanah longsor, dan mengurangi polusi udara.'] }
+    ],
+    quickQ: { q: 'Serat tumbuhan yang biasa digunakan sebagai bahan pembuatan pakaian katun adalah...', opts: ['Kapas', 'Kaktus', 'Jahe', 'Teratai'], ans: 0 }
+  },
+  {
+    id: 8,
+    title: 'Cara Merawat Tumbuhan',
+    subtitle: 'Langkah nyata merawat tanaman agar tumbuh subur',
+    icon: 'fa-droplet',
+    color: 'from-sky-700 to-forest',
+    summary: 'Merawat tumbuhan membutuhkan kasih sayang dan ketekunan. Ayo pelajari cara merawat tanaman dengan benar dan coba simulasi merawat tanaman virtual di bawah ini!',
+    narration: 'Modul 8: Cara Merawat Tumbuhan. Siram tanaman secara teratur, beri pupuk secukupnya, bersihkan gulma, pastikan mendapat cahaya matahari yang sesuai, dan jangan merusak batang atau daunnya.',
+    sections: [
+      { heading: 'Langkah Merawat Tanaman', points: ['Menyiram air secara teratur pagi atau sore hari.', 'Memberikan pupuk organik atau kompos secara berkala.', 'Menyiangi gulma (rumput liar) yang merebut nutrisi.', 'Menempatkan tanaman di area dengan cahaya matahari yang cukup.', 'Menjaga kebersihan pot dan halaman.', 'Menanam kembali dan tidak memetik bunga sembarangan.'] }
+    ],
+    hasSimulation: 'care',
+    quickQ: { q: 'Apa yang harus kita lakukan terhadap gulma atau rumput liar di sekitar tanaman?', opts: ['Menyirami lebih banyak', 'Menyiangi atau mencabutnya', 'Memberinya pupuk mahal', 'Menutupinya dengan plastik'], ans: 1 }
+  },
+  {
+    id: 9,
+    title: 'Mengenal Lingkungan Tumbuhan',
+    subtitle: 'Habitat tumbuhan & hubungan dengan makhluk hidup lain',
+    icon: 'fa-earth-asia',
+    color: 'from-forest to-deep',
+    summary: 'Tumbuhan dapat hidup di berbagai lingkungan mulai dari rumah, sekolah, kebun, hutan lebat, hingga perairan. Semua membentuk ekosistem yang saling bergantung.',
+    narration: 'Modul 9: Mengenal Lingkungan Tumbuhan. Tumbuhan dapat ditemukan di rumah, sekolah, kebun, hutan, dan perairan. Mari kita jaga kelestarian lingkungan tempat tumbuhan hidup.',
+    sections: [
+      { heading: 'Lingkungan Hidup Tumbuhan', points: ['Lingkungan Rumah: tanaman hias, cabai, lidah buaya, mangga di pekarangan.', 'Lingkungan Sekolah: pohon peneduh, taman bunga, kebun TOGA sekolah.', 'Lingkungan Kebun: pisang, jagung, bayam, sayuran, buah-buahan.', 'Lingkungan Hutan: pohon tinggi, pakis, lumut, anggrek liar.', 'Lingkungan Perairan: teratai, eceng gondok, bakau di pesisir.'] },
+      { heading: 'Hubungan dengan Manusia dan Hewan', points: ['Hewan membantu penyerbukan bunga dan penyebaran biji.', 'Tumbuhan menyediakan makanan dan oksigen bagi manusia dan hewan.', 'Manusia bertugas merawat dan melestarikan hutan serta taman.'] }
+    ],
+    quickQ: { q: 'Hewan seperti lebah dan kupu-kupu membantu tumbuhan dalam proses...', opts: ['Penebangan', 'Penyerbukan bunga', 'Pengeringan daun', 'Pembuatan batu'], ans: 1 }
+  }
+];
+
+/* ==========================================================================
+   DATA: TAMAN BOTANI 3D & GALERI
+   ========================================================================== */
+const GARDEN_PLANTS = [
+  { id: 'mangga', name: 'Pohon Mangga', category: 'Pohon Besar • Berbuah • Berbunga', habitat: 'Kebun & Pekarangan', repro: 'Generatif (biji) & Cangkok', parts: 'Akar tunggang, batang berkayu, daun menyirip', color: '#2d6a4f', height: 4.5, desc: 'Pohon berkayu besar penghasil buah mangga manis yang kaya vitamin C.' },
+  { id: 'kelapa', name: 'Pohon Kelapa', category: 'Pohon Besar • Berbuah', habitat: 'Pesisir & Dataran Rendah', repro: 'Generatif (biji)', parts: 'Akar serabut, batang tinggi tidak bercabang, daun majemuk', color: '#40916c', height: 5.5, desc: 'Pohon serbaguna dari akar hingga daunnya yang tumbuh subur di daerah tropis.' },
+  { id: 'jambu', name: 'Pohon Jambu', category: 'Pohon Besar • Berbuah • Berbunga', habitat: 'Pekarangan & Kebun', repro: 'Generatif & Cangkok', parts: 'Akar tunggang, batang berkayu kuat', color: '#52b788', height: 3.8, desc: 'Pohon buah segar yang sering dijumpai di halaman rumah siswa.' },
+  { id: 'jagung', name: 'Tanaman Jagung', category: 'Tanaman Kecil • Berbuah', habitat: 'Kebun & Ladang', repro: 'Generatif (biji)', parts: 'Akar serabut, batang beruas, daun sejajar', color: '#74c69d', height: 2.2, desc: 'Sumber karbohidrat penting yang berkembang biak dengan biji.' },
+  { id: 'pisang', name: 'Tanaman Pisang', category: 'Berbuah • Berbunga', habitat: 'Kebun & Pekarangan', repro: 'Vegetatif (tunas)', parts: 'Batang semu dari pelepah daun, daun lebar', color: '#38a3a5', height: 3.2, desc: 'Tanaman tropis yang berkembang biak menggunakan tunas di samping induknya.' },
+  { id: 'kentang', name: 'Tanaman Kentang', category: 'Tanaman Kecil', habitat: 'Dataran Tinggi / Kebun', repro: 'Vegetatif (umbi batang)', parts: 'Umbi batang tempat cadangan makanan', color: '#8B735E', height: 1.1, desc: 'Umbi yang kita makan merupakan bagian batang yang menggelembung di dalam tanah.' },
+  { id: 'bawang', name: 'Tanaman Bawang', category: 'Tanaman Kecil', habitat: 'Kebun', repro: 'Vegetatif (umbi lapis)', parts: 'Akar serabut, umbi lapis beraroma khas', color: '#a8dadc', height: 0.9, desc: 'Bumbu dapur yang berkembang biak dengan umbi lapis.' },
+  { id: 'matahari', name: 'Bunga Matahari', category: 'Berbunga • Tanaman Kecil', habitat: 'Taman & Kebun', repro: 'Generatif (biji)', parts: 'Bunga kuning besar yang menghadap arah matahari', color: '#E6BD62', height: 2.3, desc: 'Bunga cantik dengan kelopak kuning cerah yang menghasilkan kuaci.' },
+  { id: 'mawar', name: 'Bunga Mawar', category: 'Berbunga • Tanaman Kecil', habitat: 'Taman & Halaman Rumah', repro: 'Vegetatif (stek batang)', parts: 'Batang berduri, mahkota bunga harum', color: '#e63946', height: 1.2, desc: 'Tanaman hias populer dengan bunga harum dan batang berduri pelindung.' },
+  { id: 'sepatu', name: 'Bunga Sepatu', category: 'Berbunga • Semak', habitat: 'Taman & Sekolah', repro: 'Vegetatif (stek batang)', parts: 'Bunga lengkap dengan putik dan benang sari jelas', color: '#d62828', height: 1.6, desc: 'Contoh ideal untuk mengamati bagian-bagian bunga lengkap.' },
+  { id: 'cabai', name: 'Tanaman Cabai', category: 'Berbuah • Tanaman Kecil', habitat: 'Kebun & Pot Rumah', repro: 'Generatif (biji)', parts: 'Batang bercabang kecil, buah berwarna merah/hijau', color: '#c1121f', height: 1.1, desc: 'Tanaman bumbu dapur yang mudah ditanam di pot halaman.' },
+  { id: 'bayam', name: 'Bayam', category: 'Tanaman Kecil', habitat: 'Kebun', repro: 'Generatif (biji)', parts: 'Batang basah lunak, daun hijau kaya zat besi', color: '#2b9348', height: 0.9, desc: 'Sayuran hijau yang sangat baik untuk kesehatan tubuh.' },
+  { id: 'jahe', name: 'Jahe', category: 'Tanaman Kecil • Obat', habitat: 'Kebun TOGA', repro: 'Vegetatif (rimpang)', parts: 'Rimpang di dalam tanah, daun panjang menyirip', color: '#b08968', height: 1.0, desc: 'Tanaman obat tradisional penghangat tubuh yang berkembang biak dengan rimpang.' },
+  { id: 'sirih', name: 'Tanaman Merambat (Sirih)', category: 'Merambat • Obat', habitat: 'Halaman & Pohon', repro: 'Vegetatif (stek)', parts: 'Batang merambat, tulang daun melengkung', color: '#55a630', height: 1.8, desc: 'Tumbuhan merambat yang daunnya bermanfaat sebagai antiseptik alami.' },
+  { id: 'teratai', name: 'Teratai (Tumbuhan Air)', category: 'Tumbuhan Air • Berbunga', habitat: 'Kolam & Rawa', repro: 'Generatif & Rimpang', parts: 'Daun lebar tipis mengapung di air, batang berongga', color: '#ff8fab', height: 0.5, desc: 'Tumbuhan air cantik dengan daun lebar agar dapat mengapung di permukaan kolam.' }
+];
+
+/* ==========================================================================
+   DATA: GLOSARIUM
+   ========================================================================== */
+const GLOSSARY = [
+  { term: 'Fotosintesis', def: 'Proses pembuatan makanan oleh tumbuhan hijau dengan bantuan cahaya matahari, air, dan karbon dioksida.' },
+  { term: 'Klorofil', def: 'Zat hijau daun yang berfungsi menangkap energi cahaya matahari saat fotosintesis.' },
+  { term: 'Stomata', def: 'Mulut daun berukuran sangat kecil tempat keluar masuknya gas oksigen dan karbon dioksida.' },
+  { term: 'Penyerbukan', def: 'Peristiwa jatuhnya serbuk sari ke kepala putik sebagai awal perkembangbiakan generatif.' },
+  { term: 'Perkecambahan', def: 'Proses tumbuhnya biji menjadi tumbuhan muda (kecambah) saat mendapat air dan udara cukup.' },
+  { term: 'Generatif', def: 'Perkembangbiakan tumbuhan secara kawin melalui bunga dan biji.' },
+  { term: 'Vegetatif', def: 'Perkembangbiakan tumbuhan tanpa melalui biji, melainkan dari bagian tubuh seperti tunas, umbi, rimpang, atau stek.' },
+  { term: 'Rimpang (Rhizoma)', def: 'Batang yang tumbuh mendatar di dalam tanah, contohnya pada jahe, kunyit, dan lengkuas.' },
+  { term: 'Akar Serabut', def: 'Akar berbentuk serabut halus yang umumnya dimiliki tumbuhan berkeping satu seperti padi, jagung, dan kelapa.' },
+  { term: 'Akar Tunggang', def: 'Akar utama yang tumbuh lurus besar ke dalam tanah dengan cabang kecil, contohnya mangga dan jambu.' },
+  { term: 'Gulma', def: 'Tumbuhan liar pengganggu (seperti rumput liar) yang merebut air dan nutrisi dari tanaman utama.' },
+  { term: 'Ekosistem', def: 'Hubungan timbal balik antara makhluk hidup (tumbuhan, hewan, manusia) dengan lingkungannya.' }
+];
+
+/* ==========================================================================
+   DATA: 20 SOAL KUIS & EVALUASI
+   ========================================================================== */
+const QUIZ_QUESTIONS = [
+  // Kategori 1: Mengenal Tumbuhan (1-5)
+  { cat: 'Mengenal Tumbuhan', type: 'mcq', q: 'Mengapa tumbuhan disebut sebagai makhluk hidup?', opts: ['Karena terbuat dari kayu', 'Karena dapat tumbuh, bernapas, dan berkembang biak', 'Karena warnanya hijau', 'Karena tidak pernah bergerak'], ans: 1, exp: 'Ciri utama makhluk hidup adalah tumbuh, bernapas, membutuhkan makanan, dan berkembang biak.' },
+  { cat: 'Mengenal Tumbuhan', type: 'tf', q: 'Benar atau Salah: Tumbuhan sama seperti batu yang tidak memerlukan air untuk tetap bertahan.', ans: 'Salah', exp: 'Tumbuhan adalah makhluk hidup yang membutuhkan air untuk hidup, sedangkan batu adalah benda mati.' },
+  { cat: 'Mengenal Tumbuhan', type: 'mcq', q: 'Urutan pertumbuhan tumbuhan dari biji yang benar adalah...', opts: ['Dewasa → Biji → Kecambah', 'Biji → Kecambah → Tanaman Muda → Tanaman Dewasa', 'Buah → Biji → Akar', 'Kecambah → Dewasa → Biji'], ans: 1, exp: 'Pertumbuhan dimulai dari biji, lalu berkecambah, menjadi tanaman muda, hingga dewasa.' },
+  { cat: 'Mengenal Tumbuhan', type: 'short', q: 'Tumbuhan putri malu akan mengatupkan daunnya jika disentuh. Ini menunjukkan bahwa tumbuhan peka terhadap...', ans: 'rangsangan', exp: 'Kepekaan terhadap rangsangan adalah salah satu ciri makhluk hidup.' },
+  { cat: 'Mengenal Tumbuhan', type: 'mcq', q: 'Manakah yang termasuk benda mati di bawah ini?', opts: ['Pohon mangga', 'Rumput hijau', 'Pot tanah liat', 'Bunga mawar'], ans: 2, exp: 'Pot tanah liat tidak bernapas, tidak tumbuh, dan tidak berkembang biak.' },
+
+  // Kategori 2: Bagian dan Fungsi Tumbuhan (6-10)
+  { cat: 'Bagian & Fungsi', type: 'mcq', q: 'Bagian tumbuhan yang berfungsi menyerap air dan zat hara dari dalam tanah adalah...', opts: ['Daun', 'Akar', 'Bunga', 'Mahkota'], ans: 1, exp: 'Akar bertugas menyerap air serta memperkokoh berdirinya tumbuhan.' },
+  { cat: 'Bagian & Fungsi', type: 'mcq', q: 'Tulang daun pada tanaman singkong dan pepaya berbentuk...', opts: ['Sejajar', 'Menjari', 'Melengkung', 'Bulat'], ans: 1, exp: 'Daun singkong dan pepaya memiliki tulang daun menjari seperti jari tangan.' },
+  { cat: 'Bagian & Fungsi', type: 'match', q: 'Fungsi utama BATANG pada tumbuhan adalah...', opts: ['Tempat berlangsungnya fotosintesis', 'Alat perkembangbiakan bunga', 'Menyalurkan air dari akar ke daun dan menopang tumbuhan', 'Melindungi biji'], ans: 2, exp: 'Batang berperan sebagai jalan pengangkutan air/nutrisi sekaligus penyangga tumbuhan.' },
+  { cat: 'Bagian & Fungsi', type: 'tf', q: 'Benar atau Salah: Padi dan jagung memiliki jenis akar tunggang.', ans: 'Salah', exp: 'Padi dan jagung termasuk tumbuhan berakar serabut.' },
+  { cat: 'Bagian & Fungsi', type: 'mcq', q: 'Alat perkembangbiakan jantan pada bunga disebut...', opts: ['Putik', 'Kelopak', 'Benang sari', 'Tangkai'], ans: 2, exp: 'Benang sari menghasilkan serbuk sari (alat jantan), sedangkan putik adalah alat betina.' },
+
+  // Kategori 3: Fotosintesis & Kebutuhan Tumbuhan (11-15)
+  { cat: 'Fotosintesis & Kebutuhan', type: 'mcq', q: 'Zat hijau daun yang berfungsi menyerap cahaya matahari saat fotosintesis adalah...', opts: ['Klorofil', 'Stomata', 'Oksigen', 'Pupuk'], ans: 0, exp: 'Klorofil adalah zat warna hijau daun yang sangat penting untuk menangkap cahaya.' },
+  { cat: 'Fotosintesis & Kebutuhan', type: 'short', q: 'Gas yang dilepaskan tumbuhan ke udara sebagai hasil fotosintesis untuk kita bernapas adalah...', ans: 'oksigen', exp: 'Fotosintesis menghasilkan gula dan melepaskan gas oksigen (O₂).' },
+  { cat: 'Fotosintesis & Kebutuhan', type: 'mcq', q: 'Tumbuhan menyerap karbon dioksida (CO₂) dari udara melalui bagian daun yang disebut...', opts: ['Akar tunggang', 'Stomata', 'Kelopak', 'Duri'], ans: 1, exp: 'Stomata adalah pori-pori kecil di permukaan daun untuk pertukaran gas.' },
+  { cat: 'Fotosintesis & Kebutuhan', type: 'tf', q: 'Benar atau Salah: Jika tanaman diletakkan di tempat gelap gulita, ia akan semakin cepat melakukan fotosintesis.', ans: 'Salah', exp: 'Fotosintesis membutuhkan cahaya matahari sebagai sumber energinya.' },
+  { cat: 'Fotosintesis & Kebutuhan', type: 'mcq', q: 'Bahan yang diperlukan tumbuhan dari dalam tanah untuk fotosintesis adalah...', opts: ['Cahaya matahari', 'Air', 'Asap', 'Batu'], ans: 1, exp: 'Air diserap oleh akar dari dalam tanah lalu dikirim ke daun.' },
+
+  // Kategori 4: Perkembangbiakan & Perawatan (16-20)
+  { cat: 'Perkembangbiakan & Perawatan', type: 'mcq', q: 'Tanaman pisang berkembang biak secara vegetatif menggunakan...', opts: ['Biji', 'Tunas', 'Umbi lapis', 'Rimpang'], ans: 1, exp: 'Pisang menumbuhkan tunas baru di dekat batang induknya.' },
+  { cat: 'Perkembangbiakan & Perawatan', type: 'mcq', q: 'Kentang berkembang biak menggunakan bagian tubuh yang disebut...', opts: ['Umbi batang', 'Biji', 'Daun', 'Bunga'], ans: 0, exp: 'Kentang adalah contoh tanaman yang berkembang biak dengan umbi batang.' },
+  { cat: 'Perkembangbiakan & Perawatan', type: 'order', q: 'Manakah urutan perkembangbiakan generatif yang benar?', opts: ['Biji → Penyerbukan → Pembuahan → Kecambah', 'Penyerbukan → Pembuahan → Biji → Kecambah', 'Kecambah → Biji → Pembuahan → Penyerbukan', 'Pembuahan → Kecambah → Penyerbukan → Biji'], ans: 1, exp: 'Dimulai dari penyerbukan, lalu pembuahan, membentuk biji, dan akhirnya berkecambah.' },
+  { cat: 'Perkembangbiakan & Perawatan', type: 'mcq', q: 'Mengapa rumput liar (gulma) di sekitar tanaman perlu disiangi?', opts: ['Agar tanaman tidak mendapat air', 'Karena gulma merebut nutrisi dan air tanaman utama', 'Agar tanah cepat kering', 'Supaya bunga cepat layu'], ans: 1, exp: 'Gulma bersaing dengan tanaman utama untuk mendapatkan air, ruang, dan unsur hara.' },
+  { cat: 'Perkembangbiakan & Perawatan', type: 'tf', q: 'Benar atau Salah: Memberi pupuk secukupnya dan menyiram secara teratur membantu tanaman tumbuh subur.', ans: 'Benar', exp: 'Air dan unsur hara dari pupuk adalah kebutuhan penting agar tanaman sehat dan subur.' }
+];
+
+/* ==========================================================================
+   GLOBAL UI UPDATE
+   ========================================================================== */
+function updateGlobalUI() {
+  const totalTasks = 9 + 6 + 1; // 9 modules + 6 games + 1 quiz passed
+  const doneTasks = state.completedModules.length + state.playedGames.length + (state.bestQuizScore >= 60 ? 1 : 0);
+  const pct = Math.min(100, Math.round((doneTasks / totalTasks) * 100));
+
+  const hBar = document.getElementById('header-progress-bar');
+  const hTxt = document.getElementById('header-progress-text');
+  const sBar = document.getElementById('sidebar-progress-bar');
+  const sStars = document.getElementById('sidebar-stars');
+  if (hBar) hBar.style.width = `${pct}%`;
+  if (hTxt) hTxt.textContent = `${pct}%`;
+  if (sBar) sBar.style.width = `${pct}%`;
+  if (sStars) sStars.textContent = state.stars;
+
+  // Audio button state
+  const aIcon = document.getElementById('audio-icon');
+  const aLbl = document.getElementById('audio-label');
+  if (aIcon && aLbl) {
+    aIcon.className = state.audioEnabled ? 'fa-solid fa-volume-high text-forest' : 'fa-solid fa-volume-xmark text-earth';
+    aLbl.textContent = state.audioEnabled ? 'Audio ON' : 'Audio OFF';
+  }
+
+  // Highlight active sidebar nav
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.nav === state.currentPage;
+    btn.classList.toggle('bg-forest', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('shadow-card', active);
+    const ic = btn.querySelector('i');
+    if (ic) {
+      ic.classList.toggle('text-gold', active);
+      ic.classList.toggle('text-forest', !active);
+    }
+  });
+}
+
+/* ==========================================================================
+   SEARCH FUNCTIONALITY
+   ========================================================================== */
+function handleSearch(query) {
+  const box = document.getElementById('search-results');
+  const q = query.trim().toLowerCase();
+  if (!q) { box.classList.add('hidden'); return; }
+
+  const results = [];
+  MODULES.forEach(m => {
+    if (m.title.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q)) {
+      results.push({ label: `Modul ${m.id}: ${m.title}`, type: 'Modul Materi', action: `openModule(${m.id})` });
+    }
+  });
+  GLOSSARY.forEach(g => {
+    if (g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)) {
+      results.push({ label: g.term, type: 'Glosarium', action: `navigate('glossary')` });
+    }
+  });
+  GARDEN_PLANTS.forEach(p => {
+    if (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) {
+      results.push({ label: p.name, type: 'Taman 3D', action: `navigate('explore')` });
+    }
+  });
+
+  if (results.length === 0) {
+    box.innerHTML = `<p class="p-3 text-xs text-earth text-center">Tidak ditemukan hasil untuk "${query}".</p>`;
+  } else {
+    box.innerHTML = results.slice(0, 8).map(r => `
+      <button onclick="${r.action}; document.getElementById('search-results').classList.add('hidden'); document.getElementById('global-search').value='';" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cream flex items-center justify-between transition">
+        <span class="text-sm font-semibold text-deep">${r.label}</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sage/25 text-forest">${r.type}</span>
+      </button>
+    `).join('');
+  }
+  box.classList.remove('hidden');
+}
+
+document.addEventListener('click', (e) => {
+  const sr = document.getElementById('search-results');
+  const gs = document.getElementById('global-search');
+  if (sr && gs && !sr.contains(e.target) && e.target !== gs) sr.classList.add('hidden');
+});
+
+/* ==========================================================================
+   MODAL HELPERS
+   ========================================================================== */
+function openModal(html) {
+  document.getElementById('modal-body').innerHTML = html;
+  const ov = document.getElementById('modal-overlay');
+  ov.classList.remove('hidden');
+  ov.classList.add('flex');
+}
+function closeModal() {
+  const ov = document.getElementById('modal-overlay');
+  ov.classList.add('hidden');
+  ov.classList.remove('flex');
+}
+
+/* ==========================================================================
+   ROUTER / NAVIGATION
+   ========================================================================== */
+let cleanupCallbacks = [];
+function runCleanups() {
+  cleanupCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+  cleanupCallbacks = [];
+  stopSpeech();
+}
+
+function navigate(page) {
+  runCleanups();
+  state.currentPage = page;
+  saveState();
+  toggleSidebar(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const view = document.getElementById('app-view');
+  switch (page) {
+    case 'home': renderHome(view); break;
+    case 'dashboard': renderDashboard(view); break;
+    case 'modules': renderModules(view); break;
+    case 'explore': renderExplore3D(view); break;
+    case 'games': renderGamesMenu(view); break;
+    case 'quiz': renderQuiz(view); break;
+    case 'glossary': renderGlossary(view); break;
+    case 'notes': renderNotesAndProfile(view); break;
+    default: renderHome(view);
+  }
+}
+
+function openModule(id) {
+  state.currentModuleId = id;
+  navigate('modules');
+}
+
+/* ==========================================================================
+   1. HOMEPAGE (BERANDA) WITH ANIMATED TROPICAL GARDEN HERO CANVAS
+   ========================================================================== */
+function renderHome(container) {
+  const doneCount = state.completedModules.length;
+  container.innerHTML = `
+    <div class="page-section space-y-12">
+      <!-- HERO SECTION -->
+      <section class="relative rounded-3xl overflow-hidden shadow-soft border border-sage/40 min-h-[460px] flex items-center">
+        <!-- Animated 2D/3D Botanical Background Canvas -->
+        <canvas id="hero-garden-canvas" class="absolute inset-0 w-full h-full"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-deep/85 via-forest/65 to-transparent"></div>
+
+        <div class="relative z-10 p-6 sm:p-10 lg:p-14 max-w-2xl space-y-5 text-white">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold tracking-wide text-gold">
+            <i class="fa-solid fa-sparkles"></i> PREMIUM 3D BOTANICAL LEARNING
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight drop-shadow">
+            MARI MENGENAL<br /><span class="text-gold">DUNIA TUMBUHAN!</span>
+          </h1>
+          <p class="text-sm sm:text-base text-cream/95 leading-relaxed max-w-xl">
+            Jelajahi keajaiban tumbuhan di sekitar kita. Kenali bagian-bagiannya, pelajari cara tumbuh dan berkembang biak, serta temukan bagaimana cara merawatnya.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="navigate('dashboard')" class="px-6 py-3.5 rounded-2xl bg-gold hover:bg-amber-300 text-deep font-extrabold text-sm shadow-glow transition transform hover:-translate-y-0.5 flex items-center gap-2">
+              <i class="fa-solid fa-compass"></i> Mulai Petualangan
+            </button>
+            <button onclick="navigate('modules')" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-bold text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-book-open"></i> Jelajahi Materi
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 pt-3 text-xs text-cream/85 font-medium">
+            <span><i class="fa-solid fa-circle-check text-gold mr-1"></i> 9 Modul Lengkap</span>
+            <span><i class="fa-solid fa-cube text-gold mr-1"></i> Taman Botani 3D</span>
+            <span><i class="fa-solid fa-gamepad text-gold mr-1"></i> 6 Game Seru</span>
+            <span><i class="fa-solid fa-award text-gold mr-1"></i> 20 Soal Kuis</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- WELCOME & LEARNING OBJECTIVES -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-sage/30">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-forest bg-sage/20 px-3 py-1 rounded-full">Sambutan Pembelajaran</span>
+          <h2 class="text-2xl font-extrabold text-deep mt-3 mb-3">Selamat Datang, Penjelajah Cilik!</h2>
+          <p class="text-earth leading-relaxed text-sm sm:text-base mb-5">
+            Di platform ini, kamu akan diajak menjelajahi laboratorium botani virtual yang hidup. Tidak hanya membaca teks, kamu juga dapat memutar model tanaman 3D, melakukan simulasi fotosintesis, bermain 6 game edukasi, dan menguji pemahaman melalui kuis interaktif.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${[
+              'Mengenal ciri & kebutuhan tumbuhan hidup',
+              'Memahami fungsi akar, batang, daun, bunga & buah',
+              'Menjelaskan proses fotosintesis dengan sederhana',
+              'Membedakan perkembangbiakan generatif & vegetatif'
+            ].map(obj => `
+              <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream border border-sage/25">
+                <i class="fa-solid fa-circle-check text-forest mt-0.5"></i>
+                <span class="text-xs sm:text-sm font-semibold text-deep">${obj}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-forest to-deep text-white rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-4">
+              <i class="fa-solid fa-chart-line text-gold text-xl"></i>
+            </div>
+            <h3 class="text-xl font-extrabold mb-2">Ringkasan Progres Kamu</h3>
+            <p class="text-xs text-sage leading-relaxed mb-5">Setiap modul yang selesai dan game yang dimainkan akan memberimu bintang & lencana!</p>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between"><span>Modul Selesai</span><span class="font-bold text-gold">${doneCount} / 9</span></div>
+              <div class="flex justify-between"><span>Game Dimainkan</span><span class="font-bold text-gold">${state.playedGames.length} / 6</span></div>
+              <div class="flex justify-between"><span>Skor Kuis Terbaik</span><span class="font-bold text-gold">${state.bestQuizScore} / 100</span></div>
+            </div>
+          </div>
+          <button onclick="navigate('dashboard')" class="mt-6 w-full py-3 rounded-2xl bg-gold text-deep font-extrabold text-sm hover:bg-amber-300 transition">
+            Lihat Peta Belajar <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- VISUAL LEARNING JOURNEY MAP PREVIEW -->
+      <section class="space-y-4">
+        <div class="flex items-end justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-2xl font-extrabold text-deep">Peta Perjalanan Belajar (9 Modul)</h2>
+            <p class="text-sm text-earth">Pelajari secara berurutan dari konsep sederhana hingga menjaga lingkungan.</p>
+          </div>
+          <button onclick="navigate('modules')" class="text-sm font-bold text-forest hover:underline">Buka Semua Modul →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${MODULES.slice(0, 6).map(m => {
+            const done = state.completedModules.includes(m.id);
+            return `
+              <div onclick="openModule(${m.id})" class="card-lift cursor-pointer bg-white rounded-2xl p-5 border ${done ? 'border-forest/50 bg-sage/10' : 'border-sage/30'} shadow-card flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center shrink-0 shadow">
+                  <i class="fa-solid ${m.icon} text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold text-earth uppercase">Modul ${m.id}</span>
+                    ${done ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest text-white">Selesai</span>' : ''}
+                  </div>
+                  <h3 class="font-extrabold text-deep text-sm sm:text-base truncate">${m.title}</h3>
+                  <p class="text-xs text-earth line-clamp-2 mt-1">${m.subtitle}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- FEATURE HIGHLIGHT CARDS: 3D, GAMES, QUIZ -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div onclick="navigate('explore')" class="card-lift cursor-pointer bg-white rounded-3xl p-6 border border-sage/30 shadow-card space-y-3">
+          <div class="w-14 h-14 rounded-2xl bg-forest/10 text-forest flex items-center justify-center text-2xl"><i class="fa-solid fa-cubes"></i></div>
+          <h3 class="font-extrabold text-lg text-deep">Eksplorasi Taman 3D</h3>
+          <p class="text-sm text-earth leading-relaxed">Putar kamera 360°, zoom in/out, dan klik 15+ jenis tanaman tropis 3D untuk mengenal cirinya.</p>
+          <span class="inline-flex items-center text-xs font-bold text-forest">Jelajahi Taman <i class="fa-solid fa-arrow-right ml-1.5"></i></span>
+        </div>
+
+        <div onclick="navigate('games')" class="card-lift cursor-pointer bg-white rounded-3xl p-6 border border-sage/30 shadow-card space-y-3">
+          <div class="w-14 h-14 rounded-2xl bg-gold/25 text-deep flex items-center justify-center text-2xl"><i class="fa-solid fa-gamepad"></i></div>
+          <h3 class="font-extrabold text-lg text-deep">6 Game Edukasi Seru</h3>
+          <p class="text-sm text-earth leading-relaxed">Mainkan tantangan anatomi, misteri kebun, simulasi menanam, klasifikasi, perkembangbiakan & misi penyelamatan.</p>
+          <span class="inline-flex items-center text-xs font-bold text-forest">Main Sekarang <i class="fa-solid fa-arrow-right ml-1.5"></i></span>
+        </div>
+
+        <div onclick="navigate('quiz')" class="card-lift cursor-pointer bg-white rounded-3xl p-6 border border-sage/30 shadow-card space-y-3">
+          <div class="w-14 h-14 rounded-2xl bg-sage/30 text-deep flex items-center justify-center text-2xl"><i class="fa-solid fa-trophy"></i></div>
+          <h3 class="font-extrabold text-lg text-deep">Tantangan Kuis 20 Soal</h3>
+          <p class="text-sm text-earth leading-relaxed">Uji kemampuan dengan variasi soal pilihan ganda, benar/salah, urutan, dan jawaban singkat berhadiah confetti!</p>
+          <span class="inline-flex items-center text-xs font-bold text-forest">Mulai Kuis <i class="fa-solid fa-arrow-right ml-1.5"></i></span>
+        </div>
+      </section>
+
+      <!-- ENVIRONMENTAL MESSAGE BANNER -->
+      <section class="rounded-3xl bg-gradient-to-r from-sage/30 via-cream to-sage/30 border border-sage/40 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-forest text-gold flex items-center justify-center text-2xl shrink-0">
+            <i class="fa-solid fa-hand-holding-seedling"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-deep text-lg">Ayo Jaga Tumbuhan di Sekitar Kita!</h3>
+            <p class="text-sm text-earth">Satu pohon yang kamu rawat hari ini memberikan udara segar bagi masa depan bumi.</p>
+          </div>
+        </div>
+        <button onclick="navigate('notes')" class="px-5 py-2.5 rounded-xl bg-forest text-white text-sm font-bold hover:bg-deep transition shrink-0">
+          Tulis Refleksiku
+        </button>
+      </section>
+    </div>
+  `;
+
+  initHeroGardenCanvas();
+}
+
+function initHeroGardenCanvas() {
+  const canvas = document.getElementById('hero-garden-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let animId;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const clouds = [{ x: 100, y: 70, s: 1.0 }, { x: 420, y: 110, s: 0.8 }, { x: 750, y: 60, s: 1.2 }];
+  const particles = Array.from({ length: 28 }, () => ({ x: Math.random() * 1200, y: Math.random() * 480, r: 1.5 + Math.random() * 2.5, vy: -0.25 - Math.random() * 0.35, o: 0.3 + Math.random() * 0.5 }));
+  const butterflies = Array.from({ length: 4 }, (_, i) => ({ x: 250 + i * 190, y: 180 + Math.random() * 120, phase: i * 1.6, color: i % 2 === 0 ? '#E6BD62' : '#FFFFFF' }));
+
+  let t = 0;
+  function draw() {
+    t += 0.018;
+    const w = canvas.width, h = canvas.height;
+    // Soft Sky Gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#4d908e');
+    sky.addColorStop(0.55, '#a5b99f');
+    sky.addColorStop(1, '#234B3B');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Sun & Rays
+    const sx = w * 0.82, sy = h * 0.22;
+    const sunGlow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 160);
+    sunGlow.addColorStop(0, 'rgba(230,189,98,0.95)');
+    sunGlow.addColorStop(0.3, 'rgba(230,189,98,0.35)');
+    sunGlow.addColorStop(1, 'rgba(230,189,98,0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath(); ctx.arc(sx, sy, 160, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFE89E';
+    ctx.beginPath(); ctx.arc(sx, sy, 34, 0, Math.PI * 2); ctx.fill();
+
+    // Clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    clouds.forEach(c => {
+      c.x += 0.22 * c.s;
+      if (c.x > w + 120) c.x = -120;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 26 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 24 * c.s, c.y - 8 * c.s, 30 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 54 * c.s, c.y, 24 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Distant Hills
+    ctx.fillStyle = '#2d5e49';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.58, w * 0.55, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.8, h * 0.82, w, h * 0.62);
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+    // Tropical Trees Right Side
+    const treePositions = [{ x: w * 0.72, s: 1.0 }, { x: w * 0.88, s: 1.25 }, { x: w * 0.58, s: 0.75 }];
+    treePositions.forEach((tr, i) => {
+      const sway = Math.sin(t + i) * 5;
+      ctx.fillStyle = '#5c4033';
+      ctx.fillRect(tr.x - 10 * tr.s, h - 140 * tr.s, 20 * tr.s, 140 * tr.s);
+      ctx.fillStyle = i === 1 ? '#183A2D' : '#234B3B';
+      ctx.beginPath();
+      ctx.arc(tr.x + sway, h - 155 * tr.s, 58 * tr.s, 0, Math.PI * 2);
+      ctx.arc(tr.x - 36 * tr.s + sway, h - 135 * tr.s, 42 * tr.s, 0, Math.PI * 2);
+      ctx.arc(tr.x + 36 * tr.s + sway, h - 130 * tr.s, 44 * tr.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Foreground Grass Blades
+    ctx.fillStyle = '#183A2D';
+    ctx.fillRect(0, h - 38, w, 38);
+    ctx.strokeStyle = '#6da36d';
+    ctx.lineWidth = 3;
+    for (let x = 0; x < w; x += 18) {
+      const bend = Math.sin(t * 1.4 + x * 0.05) * 6;
+      ctx.beginPath();
+      ctx.moveTo(x, h - 20);
+      ctx.quadraticCurveTo(x + bend, h - 42, x + bend * 1.4, h - 55 - (x % 3) * 8);
+      ctx.stroke();
+    }
+
+    // Light Particles
+    particles.forEach(p => {
+      p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      ctx.fillStyle = `rgba(255, 240, 180, ${p.o})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Butterflies
+    butterflies.forEach(b => {
+      const bx = b.x + Math.sin(t * 0.8 + b.phase) * 40;
+      const by = b.y + Math.cos(t * 1.3 + b.phase) * 20;
+      const wing = Math.abs(Math.sin(t * 8 + b.phase)) * 10 + 3;
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.ellipse(bx - 5, by, wing, 5, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(bx + 5, by, wing, 5, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    animId = requestAnimationFrame(draw);
+  }
+  draw();
+
+  cleanupCallbacks.push(() => {
+    cancelAnimationFrame(animId);
+    window.removeEventListener('resize', resize);
+  });
+}
+
+/* ==========================================================================
+   2. DASHBOARD & PETA PERJALANAN BELAJAR
+   ========================================================================== */
+function renderDashboard(container) {
+  const badges = [
+    { name: 'Penjelajah Pemula', desc: 'Selesaikan minimal 1 modul', unlocked: state.completedModules.length >= 1, icon: 'fa-seedling' },
+    { name: 'Ahli Botani Muda', desc: 'Selesaikan 5 modul materi', unlocked: state.completedModules.length >= 5, icon: 'fa-leaf' },
+    { name: 'Master Tumbuhan', desc: 'Selesaikan semua 9 modul', unlocked: state.completedModules.length >= 9, icon: 'fa-crown' },
+    { name: 'Gamer Edukasi', desc: 'Mainkan 3 game berbeda', unlocked: state.playedGames.length >= 3, icon: 'fa-gamepad' },
+    { name: 'Bintang Kuis', desc: 'Skor kuis minimal 80', unlocked: state.bestQuizScore >= 80, icon: 'fa-award' }
+  ];
+
+  container.innerHTML = `
+    <div class="page-section space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-forest">Dashboard Siswa</p>
+          <h2 class="text-3xl font-extrabold text-deep">Peta Perjalanan Belajar</h2>
+        </div>
+        <button onclick="openModule(Math.min(9, state.completedModules.length + 1))" class="px-5 py-2.5 rounded-2xl bg-forest text-white text-sm font-bold hover:bg-deep transition shadow-card">
+          Lanjutkan Belajar <i class="fa-solid fa-play ml-1.5 text-gold"></i>
+        </button>
+      </div>
+
+      <!-- Statistics Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card">
+          <div class="text-xs font-semibold text-earth mb-1">Modul Selesai</div>
+          <div class="text-3xl font-extrabold text-forest">${state.completedModules.length}<span class="text-base text-earth font-semibold">/9</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card">
+          <div class="text-xs font-semibold text-earth mb-1">Game Dimainkan</div>
+          <div class="text-3xl font-extrabold text-forest">${state.playedGames.length}<span class="text-base text-earth font-semibold">/6</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card">
+          <div class="text-xs font-semibold text-earth mb-1">Skor Kuis Terbaik</div>
+          <div class="text-3xl font-extrabold text-gold">${state.bestQuizScore}</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card">
+          <div class="text-xs font-semibold text-earth mb-1">Total Bintang</div>
+          <div class="text-3xl font-extrabold text-deep"><i class="fa-solid fa-star text-gold mr-1"></i>${state.stars}</div>
+        </div>
+      </div>
+
+      <!-- Interactive Learning Journey Map -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-soft space-y-6">
+        <h3 class="text-xl font-extrabold text-deep flex items-center gap-2">
+          <i class="fa-solid fa-route text-forest"></i> Jalur 9 Modul Materi
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          ${MODULES.map(m => {
+            const isDone = state.completedModules.includes(m.id);
+            const isCurrent = !isDone && m.id === state.currentModuleId;
+            return `
+              <div onclick="openModule(${m.id})" class="card-lift cursor-pointer rounded-2xl p-5 border-2 transition relative ${isDone ? 'border-forest bg-sage/15' : isCurrent ? 'border-gold bg-gold/10' : 'border-sage/30 bg-cream/60'}">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center shadow">
+                    <i class="fa-solid ${m.icon}"></i>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-forest text-white' : isCurrent ? 'bg-gold text-deep' : 'bg-white text-earth border border-sage/40'}">
+                    ${isDone ? 'Selesai ✓' : isCurrent ? 'Sedang Dipelajari' : 'Belum Mulai'}
+                  </span>
+                </div>
+                <div class="text-xs font-bold text-earth uppercase">Modul ${m.id}</div>
+                <h4 class="font-extrabold text-deep text-base mt-0.5">${m.title}</h4>
+                <p class="text-xs text-earth mt-1 line-clamp-2">${m.subtitle}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Badges Section -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-soft">
+        <h3 class="text-xl font-extrabold text-deep mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-medal text-gold"></i> Lencana Pencapaian (Badges)
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          ${badges.map(b => `
+            <div class="rounded-2xl p-4 text-center border ${b.unlocked ? 'bg-cream border-gold/60 shadow-card' : 'bg-slate-50 border-slate-200 opacity-60'}">
+              <div class="w-12 h-12 mx-auto rounded-full flex items-center justify-center text-xl mb-2 ${b.unlocked ? 'bg-gold text-deep shadow' : 'bg-slate-200 text-slate-400'}">
+                <i class="fa-solid ${b.icon}"></i>
+              </div>
+              <div class="font-bold text-xs text-deep">${b.name}</div>
+              <div class="text-[10px] text-earth mt-1">${b.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   3. 9 MODUL MATERI LENGKAP + SIMULASI INTERAKTIF
+   ========================================================================== */
+function renderModules(container) {
+  const mod = MODULES.find(m => m.id === state.currentModuleId) || MODULES[0];
+  const isDone = state.completedModules.includes(mod.id);
+
+  container.innerHTML = `
+    <div class="page-section space-y-6">
+      <!-- Module Selector Strip -->
+      <div class="flex gap-2 overflow-x-auto pb-2">
+        ${MODULES.map(m => {
+          const active = m.id === mod.id;
+          const done = state.completedModules.includes(m.id);
+          return `
+            <button onclick="openModule(${m.id})" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition flex items-center gap-1.5 ${active ? 'bg-forest text-white border-forest shadow-card' : done ? 'bg-sage/25 text-forest border-sage/50' : 'bg-white text-deep border-sage/30 hover:bg-cream'}">
+              <span>${m.id}. ${m.title}</span>
+              ${done ? '<i class="fa-solid fa-circle-check text-gold"></i>' : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Module Main Card -->
+      <article class="bg-white rounded-3xl shadow-soft border border-sage/30 overflow-hidden">
+        <div class="bg-gradient-to-r ${mod.color} text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-gold">Modul ${mod.id} dari 9</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">${mod.title}</h2>
+            <p class="text-sm text-cream/90 mt-1">${mod.subtitle}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="speakText('${mod.narration.replace(/'/g, "\\'")}')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-volume-high text-gold"></i> Dengarkan Narasi
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="p-4 sm:p-5 rounded-2xl bg-cream border border-sage/30 text-sm sm:text-base text-deep leading-relaxed">
+            ${mod.summary}
+          </div>
+
+          <!-- Interactive Simulations per Module -->
+          ${mod.hasSimulation === 'environment' ? renderEnvSimHTML() : ''}
+          ${mod.hasSimulation === 'plant3d' ? renderPlant3DHTML() : ''}
+          ${mod.hasSimulation === 'photosynthesis' ? renderPhotoSimHTML() : ''}
+          ${mod.hasSimulation === 'care' ? renderCareSimHTML() : ''}
+
+          <!-- Structured Learning Sections -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${mod.sections.map(sec => `
+              <div class="bg-cream/60 rounded-2xl p-5 border border-sage/30 space-y-3">
+                <h3 class="font-extrabold text-forest text-base flex items-center gap-2">
+                  <i class="fa-solid fa-leaf text-sage"></i> ${sec.heading}
+                </h3>
+                <ul class="space-y-2 text-sm text-deep">
+                  ${sec.points.map(pt => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-forest mt-2 shrink-0"></span><span>${pt}</span></li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Quick Mini Evaluation -->
+          <div class="rounded-2xl bg-forest/5 border border-forest/20 p-5 sm:p-6 space-y-3">
+            <div class="flex items-center gap-2 text-forest font-extrabold text-sm">
+              <i class="fa-solid fa-circle-question"></i> Cek Pemahaman Cepat
+            </div>
+            <p class="font-bold text-deep text-sm sm:text-base">${mod.quickQ.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${mod.quickQ.opts.map((opt, idx) => `
+                <button onclick="checkQuickQ(this, ${idx}, ${mod.quickQ.ans})" class="text-left px-4 py-3 rounded-xl bg-white border border-sage/40 hover:border-forest text-sm font-medium text-deep transition">
+                  ${String.fromCharCode(65 + idx)}. ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Complete & Next Actions -->
+          <div class="pt-4 border-t border-sage/30 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="toggleModuleComplete(${mod.id})" class="px-6 py-3 rounded-2xl font-extrabold text-sm flex items-center gap-2 transition ${isDone ? 'bg-sage/30 text-forest border border-forest/30' : 'bg-forest text-white hover:bg-deep shadow-card'}">
+              <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-check'}"></i>
+              ${isDone ? 'Sudah Selesai (+10 ⭐)' : 'Tandai Selesai (+10 ⭐)'}
+            </button>
+            <div class="flex gap-2">
+              ${mod.id > 1 ? `<button onclick="openModule(${mod.id - 1})" class="px-4 py-3 rounded-2xl bg-cream hover:bg-sage/20 text-deep text-sm font-bold border border-sage/30 transition">← Sebelumnya</button>` : ''}
+              ${mod.id < 9 ? `<button onclick="openModule(${mod.id + 1})" class="px-4 py-3 rounded-2xl bg-gold hover:bg-amber-300 text-deep text-sm font-bold transition">Modul Berikutnya →</button>` : ''}
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  `;
+
+  if (mod.hasSimulation === 'plant3d') initPlantAnatomy3D();
+  if (mod.hasSimulation === 'photosynthesis') initPhotoSim();
+}
+
+function checkQuickQ(btn, chosen, ans) {
+  const siblings = btn.parentElement.querySelectorAll('button');
+  siblings.forEach(b => b.disabled = true);
+  if (chosen === ans) {
+    btn.classList.add('bg-forest', 'text-white', 'border-forest');
+    showToast('Hebat! Jawabanmu benar!', 'success');
+  } else {
+    btn.classList.add('bg-red-100', 'text-red-800', 'border-red-300');
+    siblings[ans].classList.add('bg-forest', 'text-white', 'border-forest');
+    showToast('Kurang tepat, lihat jawaban yang benar ya!', 'warn');
+  }
+}
+
+function toggleModuleComplete(id) {
+  if (!state.completedModules.includes(id)) {
+    state.completedModules.push(id);
+    state.stars += 10;
+    showToast(`Modul ${id} selesai! Kamu mendapat +10 Bintang!`, 'success');
+    triggerConfetti();
+  }
+  saveState();
+  renderModules(document.getElementById('app-view'));
+}
+
+/* --- Simulation 1: Environment Condition (Modul 2) --- */
+let envState = { water: true, light: true, fertilizer: true };
+function renderEnvSimHTML() {
+  const score = (envState.water ? 1 : 0) + (envState.light ? 1 : 0) + (envState.fertilizer ? 1 : 0);
+  const status = score === 3 ? 'Sangat Subur & Sehat!' : score === 2 ? 'Cukup Baik, tapi kurang optimal' : score === 1 ? 'Layu & Lemah!' : 'Kering & Hampir Mati!';
+  const leafColor = score === 3 ? '#234B3B' : score === 2 ? '#6a994e' : score === 1 ? '#b5a642' : '#8B735E';
+  return `
+    <div class="bg-gradient-to-br from-cream to-sage/15 rounded-2xl p-5 border border-sage/40">
+      <h3 class="font-extrabold text-forest text-base mb-1"><i class="fa-solid fa-flask mr-1.5"></i> Simulasi Interaktif: Kondisi Lingkungan Tanaman</h3>
+      <p class="text-xs text-earth mb-4">Klik tombol di bawah untuk mengubah kebutuhan tanaman dan amati kondisinya!</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div class="flex flex-col items-center justify-center bg-white rounded-2xl p-6 border border-sage/30">
+          <svg viewBox="0 0 180 180" class="w-40 h-40">
+            <!-- Pot -->
+            <polygon points="55,130 125,130 112,170 68,170" fill="#8B735E"/>
+            <rect x="48" y="122" width="84" height="10" rx="4" fill="#6b5442"/>
+            <!-- Stem -->
+            <path d="M90 122 Q ${score < 2 ? 105 : 90} 90 90 ${score < 2 ? 75 : 50}" stroke="${leafColor}" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- Leaves -->
+            <ellipse cx="${score < 2 ? 75 : 70}" cy="${score < 2 ? 95 : 80}" rx="22" ry="11" fill="${leafColor}" transform="rotate(${score < 2 ? 25 : -25} 75 90)"/>
+            <ellipse cx="${score < 2 ? 105 : 110}" cy="${score < 2 ? 95 : 80}" rx="22" ry="11" fill="${leafColor}" transform="rotate(${score < 2 ? -25 : 25} 105 90)"/>
+            ${score === 3 ? '<circle cx="90" cy="46" r="14" fill="#E6BD62"/><circle cx="90" cy="46" r="6" fill="#8B735E"/>' : ''}
+          </svg>
+          <span class="mt-2 px-3 py-1 rounded-full text-xs font-extrabold ${score === 3 ? 'bg-forest text-white' : score === 0 ? 'bg-red-100 text-red-700' : 'bg-gold/30 text-deep'}">${status}</span>
+        </div>
+        <div class="space-y-3">
+          ${[
+            { k: 'water', label: 'Air (Penyiraman)', icon: 'fa-droplet' },
+            { k: 'light', label: 'Cahaya Matahari', icon: 'fa-sun' },
+            { k: 'fertilizer', label: 'Pupuk / Unsur Hara', icon: 'fa-seedling' }
+          ].map(item => `
+            <button onclick="envState['${item.k}']=!envState['${item.k}']; renderModules(document.getElementById('app-view'))" class="w-full flex items-center justify-between p-3.5 rounded-xl border font-bold text-sm transition ${envState[item.k] ? 'bg-forest text-white border-forest' : 'bg-white text-earth border-sage/40'}">
+              <span><i class="fa-solid ${item.icon} mr-2 ${envState[item.k] ? 'text-gold' : ''}"></i> ${item.label}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full ${envState[item.k] ? 'bg-white/20' : 'bg-cream'}">${envState[item.k] ? 'Cukup ✓' : 'Tidak Ada ✗'}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- Simulation 2: 3D Plant Anatomy Viewer (Modul 3) --- */
+function renderPlant3DHTML() {
+  return `
+    <div class="bg-cream rounded-2xl p-5 border border-sage/40 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-forest text-base"><i class="fa-solid fa-cube mr-1.5"></i> Model Tanaman 3D Interaktif (360°)</h3>
+          <p class="text-xs text-earth">Seret untuk memutar tanaman atau klik tombol bagian di bawah.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${['Akar', 'Batang', 'Daun', 'Bunga', 'Buah'].map(p => `
+            <button onclick="showPlantPartInfo('${p}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-forest hover:text-white border border-sage/40 text-xs font-bold transition">${p}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <div id="plant3d-canvas-wrap" class="md:col-span-2 h-72 bg-gradient-to-b from-sky-100 to-emerald-50 rounded-2xl border border-sage/30 overflow-hidden canvas-container relative"></div>
+        <div id="plant3d-info" class="bg-white rounded-2xl p-4 border border-sage/30 flex flex-col justify-center">
+          <span class="text-xs font-bold uppercase text-forest">Panel Informasi</span>
+          <h4 class="font-extrabold text-lg text-deep mt-1">Pilih Bagian Tanaman</h4>
+          <p class="text-xs text-earth mt-2 leading-relaxed">Klik tombol Akar, Batang, Daun, Bunga, atau Buah untuk melihat fungsi dan contohnya.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showPlantPartInfo(part) {
+  const info = {
+    'Akar': { title: 'Akar', text: 'Menyerap air dan unsur hara dari tanah serta memperkokoh tanaman. Jenis: serabut & tunggang.' },
+    'Batang': { title: 'Batang', text: 'Menopang daun, bunga, dan buah serta mengalirkan air dan makanan ke seluruh tubuh tanaman.' },
+    'Daun': { title: 'Daun', text: 'Mengandung klorofil untuk melakukan fotosintesis dan memiliki stomata untuk pertukaran gas.' },
+    'Bunga': { title: 'Bunga', text: 'Alat perkembangbiakan generatif yang memiliki benang sari (jantan) dan putik (betina).' },
+    'Buah': { title: 'Buah & Biji', text: 'Buah melindungi biji dan menyimpan cadangan makanan. Biji adalah calon tumbuhan baru.' }
+  }[part];
+  const box = document.getElementById('plant3d-info');
+  if (box && info) {
+    box.innerHTML = `<span class="text-xs font-bold uppercase text-gold bg-forest px-2.5 py-0.5 rounded-full self-start">Bagian Terpilih</span><h4 class="font-extrabold text-xl text-deep mt-2">${info.title}</h4><p class="text-sm text-earth mt-2 leading-relaxed">${info.text}</p>`;
+    speakText(`${info.title}. ${info.text}`);
+  }
+}
+
+function initPlantAnatomy3D() {
+  const wrap = document.getElementById('plant3d-canvas-wrap');
+  if (!wrap || typeof THREE === 'undefined') return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+  camera.position.set(0, 2.2, 6);
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    wrap.innerHTML = `<div class="flex items-center justify-center h-full text-sm text-forest font-bold">Model 3D membutuhkan dukungan WebGL.</div>`;
+    return;
+  }
+  renderer.setSize(w, h);
+  wrap.innerHTML = '';
+  wrap.appendChild(renderer.domElement);
+
+  const light = new THREE.DirectionalLight(0xffffff, 1.1);
+  light.position.set(5, 8, 5);
+  scene.add(light, new THREE.AmbientLight(0xffffff, 0.6));
+
+  const group = new THREE.Group();
+  // Soil base
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.9, 0.5, 24), new THREE.MeshStandardMaterial({ color: 0x6b5442 }));
+  soil.position.y = -1.2;
+  group.add(soil);
+
+  // Stem
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.4, 16), new THREE.MeshStandardMaterial({ color: 0x2d6a4f }));
+  stem.position.y = 0.2;
+  group.add(stem);
+
+  // Leaves
+  const leafGeo = new THREE.SphereGeometry(0.55, 16, 8);
+  leafGeo.scale(1.4, 0.2, 0.7);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x40916c });
+  [-1, 1].forEach(dir => {
+    const leaf = new THREE.Mesh(leafGeo, leafMat);
+    leaf.position.set(dir * 0.75, 0.35, 0);
+    leaf.rotation.z = dir * 0.35;
+    group.add(leaf);
+  });
+
+  // Flower
+  const flowerCenter = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshStandardMaterial({ color: 0x8B735E }));
+  flowerCenter.position.y = 1.55;
+  group.add(flowerCenter);
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2;
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xE6BD62 }));
+    petal.position.set(Math.cos(ang) * 0.48, 1.55 + Math.sin(ang) * 0.48, 0);
+    petal.scale.set(1, 0.7, 0.4);
+    group.add(petal);
+  }
+
+  scene.add(group);
+
+  let isDragging = false, prevX = 0;
+  wrap.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  wrap.addEventListener('pointermove', (e) => { if (isDragging) { group.rotation.y += (e.clientX - prevX) * 0.015; prevX = e.clientX; } });
+
+  let animId;
+  function animate() {
+    animId = requestAnimationFrame(animate);
+    if (!isDragging) group.rotation.y += 0.006;
+    renderer.render(scene, camera);
+  }
+  animate();
+  cleanupCallbacks.push(() => { cancelAnimationFrame(animId); renderer.dispose(); });
+}
+
+/* --- Simulation 3: Photosynthesis Flow Animation (Modul 4) --- */
+let photoPlaying = true;
+function renderPhotoSimHTML() {
+  return `
+    <div class="bg-cream rounded-2xl p-5 border border-sage/40 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-forest text-base"><i class="fa-solid fa-sun mr-1.5 text-gold"></i> Animasi Alur Proses Fotosintesis</h3>
+        <div class="flex gap-2">
+          <button onclick="photoPlaying=true" class="px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-bold"><i class="fa-solid fa-play mr-1"></i>Play</button>
+          <button onclick="photoPlaying=false" class="px-3 py-1.5 rounded-lg bg-white border border-sage/40 text-deep text-xs font-bold"><i class="fa-solid fa-pause mr-1"></i>Pause</button>
+        </div>
+      </div>
+      <canvas id="photo-sim-canvas" class="w-full h-56 bg-gradient-to-b from-sky-100 to-emerald-50 rounded-2xl border border-sage/30"></canvas>
+      <p class="text-xs text-earth text-center">Cahaya matahari + Air (H₂O) + Karbon dioksida (CO₂) → <strong>Gula (Makanan) + Oksigen (O₂)</strong></p>
+    </div>
+  `;
+}
+
+function initPhotoSim() {
+  const canvas = document.getElementById('photo-sim-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.parentElement.clientWidth - 40;
+  canvas.height = 224;
+  let t = 0, animId;
+
+  function draw() {
+    if (photoPlaying) t += 0.03;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Sun
+    ctx.fillStyle = '#E6BD62';
+    ctx.beginPath(); ctx.arc(w * 0.15, 42, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(230,189,98,0.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(w * 0.18, 60); ctx.lineTo(w * 0.45, 110); ctx.stroke();
+
+    // Soil & Plant
+    ctx.fillStyle = '#8B735E'; ctx.fillRect(0, h - 42, w, 42);
+    ctx.fillStyle = '#234B3B'; ctx.fillRect(w * 0.5 - 6, 78, 12, h - 120);
+    ctx.beginPath(); ctx.ellipse(w * 0.5 - 40, 108, 36, 16, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(w * 0.5 + 40, 108, 36, 16, 0.3, 0, Math.PI * 2); ctx.fill();
+
+    // Animated Water drops up stem
+    const wy = h - 45 - ((t * 45) % 85);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath(); ctx.arc(w * 0.5, wy, 5, 0, Math.PI * 2); ctx.fill();
+
+    // Animated Oxygen bubbles floating out
+    const oy = 100 - ((t * 30) % 65);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(w * 0.5 + 75, oy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#183A2D'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('O₂', w * 0.5 + 88, oy + 4);
+    ctx.fillText('CO₂ →', w * 0.25, 120);
+    ctx.fillText('Air (H₂O)', w * 0.5 + 16, h - 55);
+    ctx.fillText('Cahaya', w * 0.15 - 20, 82);
+
+    animId = requestAnimationFrame(draw);
+  }
+  draw();
+  cleanupCallbacks.push(() => cancelAnimationFrame(animId));
+}
+
+/* --- Simulation 4: Virtual Plant Care (Modul 8) --- */
+let careHealth = 45;
+function renderCareSimHTML() {
+  return `
+    <div class="bg-cream rounded-2xl p-5 border border-sage/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-forest text-base"><i class="fa-solid fa-hands-holding-child mr-1.5"></i> Simulasi Merawat Tanaman Virtual</h3>
+        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white border border-sage/40 text-forest">Kesehatan: ${careHealth}%</span>
+      </div>
+      <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-sage/30">
+        <div class="h-full bg-gradient-to-r from-earth via-gold to-forest transition-all duration-300" style="width: ${careHealth}%"></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button onclick="careAction(15, 'Disiram air segar!')" class="p-3 rounded-xl bg-white hover:bg-sky-50 border border-sage/40 text-xs font-bold text-deep transition"><i class="fa-solid fa-droplet text-sky-600 block text-lg mb-1"></i>Siram Air</button>
+        <button onclick="careAction(20, 'Diberi pupuk organik!')" class="p-3 rounded-xl bg-white hover:bg-emerald-50 border border-sage/40 text-xs font-bold text-deep transition"><i class="fa-solid fa-seedling text-forest block text-lg mb-1"></i>Beri Pupuk</button>
+        <button onclick="careAction(15, 'Gulma dibersihkan!')" class="p-3 rounded-xl bg-white hover:bg-amber-50 border border-sage/40 text-xs font-bold text-deep transition"><i class="fa-solid fa-broom text-earth block text-lg mb-1"></i>Siangi Gulma</button>
+        <button onclick="careAction(-15, 'Oh tidak! Tanaman kekurangan cahaya.')" class="p-3 rounded-xl bg-white hover:bg-red-50 border border-sage/40 text-xs font-bold text-deep transition"><i class="fa-solid fa-cloud-moon text-slate-500 block text-lg mb-1"></i>Taruh di Gelap</button>
+      </div>
+    </div>
+  `;
+}
+function careAction(delta, msg) {
+  careHealth = Math.max(0, Math.min(100, careHealth + delta));
+  showToast(msg, delta > 0 ? 'success' : 'warn');
+  if (careHealth === 100) triggerConfetti();
+  renderModules(document.getElementById('app-view'));
+}
+
+/* ==========================================================================
+   4. EKSPLORASI TAMAN BOTANI 3D (THREE.JS)
+   ========================================================================== */
+function renderExplore3D(container) {
+  container.innerHTML = `
+    <div class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-forest">Taman Botani Virtual</p>
+          <h2 class="text-3xl font-extrabold text-deep">Eksplorasi Tumbuhan 3D</h2>
+          <p class="text-sm text-earth">Seret untuk memutar kamera 360°, gunakan scroll untuk zoom, dan pilih tanaman di bawah.</p>
+        </div>
+        <button onclick="openCompareModal()" class="px-4 py-2.5 rounded-xl bg-gold text-deep text-xs font-extrabold hover:bg-amber-300 transition shrink-0">
+          <i class="fa-solid fa-code-compare mr-1.5"></i> Bandingkan 2 Tanaman
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div id="garden-3d-wrap" class="lg:col-span-2 h-[420px] rounded-3xl overflow-hidden shadow-soft border border-sage/40 bg-gradient-to-b from-sky-200 to-emerald-100 canvas-container relative"></div>
+        <div id="garden-plant-panel" class="bg-white rounded-3xl p-6 border border-sage/30 shadow-soft flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-forest bg-sage/25 px-3 py-1 rounded-full">Informasi Tanaman</span>
+            <h3 id="gp-name" class="text-2xl font-extrabold text-deep mt-3">Pohon Mangga</h3>
+            <p id="gp-cat" class="text-xs font-bold text-earth mt-1">Pohon Besar • Berbuah • Berbunga</p>
+            <p id="gp-desc" class="text-sm text-deep/90 mt-3 leading-relaxed">Pohon berkayu besar penghasil buah mangga manis yang kaya vitamin C.</p>
+            <div class="mt-4 space-y-2 text-xs bg-cream p-3.5 rounded-2xl border border-sage/30">
+              <div><strong>Habitat:</strong> <span id="gp-hab">Kebun & Pekarangan</span></div>
+              <div><strong>Berkembang biak:</strong> <span id="gp-repro">Generatif (biji) & Cangkok</span></div>
+              <div><strong>Ciri khusus:</strong> <span id="gp-parts">Akar tunggang, batang berkayu, daun menyirip</span></div>
+            </div>
+          </div>
+          <button onclick="speakText(document.getElementById('gp-name').innerText + '. ' + document.getElementById('gp-desc').innerText)" class="w-full py-3 rounded-xl bg-forest text-white text-xs font-bold hover:bg-deep transition">
+            <i class="fa-solid fa-volume-high mr-1.5 text-gold"></i> Dengarkan Penjelasan
+          </button>
+        </div>
+      </div>
+
+      <!-- Plant Quick Selector Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        ${GARDEN_PLANTS.map(p => `
+          <button onclick="selectGardenPlant('${p.id}')" class="p-3 rounded-2xl bg-white hover:bg-sage/20 border border-sage/30 shadow-sm text-left transition">
+            <div class="w-3 h-3 rounded-full mb-1.5" style="background:${p.color}"></div>
+            <div class="text-xs font-extrabold text-deep truncate">${p.name}</div>
+            <div class="text-[10px] text-earth truncate">${p.habitat}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  initGarden3D();
+}
+
+function selectGardenPlant(id) {
+  const p = GARDEN_PLANTS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('gp-name').textContent = p.name;
+  document.getElementById('gp-cat').textContent = p.category;
+  document.getElementById('gp-desc').textContent = p.desc;
+  document.getElementById('gp-hab').textContent = p.habitat;
+  document.getElementById('gp-repro').textContent = p.repro;
+  document.getElementById('gp-parts').textContent = p.parts;
+  showToast(`Menampilkan info: ${p.name}`, 'info');
+}
+
+function openCompareModal() {
+  const opts = GARDEN_PLANTS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  openModal(`
+    <h3 class="text-xl font-extrabold text-deep mb-4">Bandingkan 2 Tanaman</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div><select id="cmp-1" onchange="updateCompare()" class="w-full p-2.5 rounded-xl bg-cream border border-sage/40 text-sm font-bold">${opts}</select><div id="cmp-box-1" class="mt-3 p-4 rounded-2xl bg-cream text-xs space-y-1.5"></div></div>
+      <div><select id="cmp-2" onchange="updateCompare()" class="w-full p-2.5 rounded-xl bg-cream border border-sage/40 text-sm font-bold">${opts}</select><div id="cmp-box-2" class="mt-3 p-4 rounded-2xl bg-cream text-xs space-y-1.5"></div></div>
+    </div>
+  `);
+  document.getElementById('cmp-2').selectedIndex = 14; // Teratai
+  updateCompare();
+}
+function updateCompare() {
+  const p1 = GARDEN_PLANTS.find(p => p.id === document.getElementById('cmp-1').value);
+  const p2 = GARDEN_PLANTS.find(p => p.id === document.getElementById('cmp-2').value);
+  if (p1) document.getElementById('cmp-box-1').innerHTML = `<div class="font-extrabold text-sm text-forest">${p1.name}</div><div><strong>Kategori:</strong> ${p1.category}</div><div><strong>Habitat:</strong> ${p1.habitat}</div><div><strong>Reproduksi:</strong> ${p1.repro}</div>`;
+  if (p2) document.getElementById('cmp-box-2').innerHTML = `<div class="font-extrabold text-sm text-forest">${p2.name}</div><div><strong>Kategori:</strong> ${p2.category}</div><div><strong>Habitat:</strong> ${p2.habitat}</div><div><strong>Reproduksi:</strong> ${p2.repro}</div>`;
+}
+
+function initGarden3D() {
+  const wrap = document.getElementById('garden-3d-wrap');
+  if (!wrap || typeof THREE === 'undefined') {
+    wrap.innerHTML = `<div class="flex items-center justify-center h-full text-forest font-bold p-6 text-center">Tampilan Taman 3D fallback aktif. Gunakan tombol tanaman di bawah untuk menjelajah!</div>`;
+    return;
+  }
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcfe8e0);
+  scene.fog = new THREE.Fog(0xcfe8e0, 14, 38);
+
+  const camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 100);
+  camera.position.set(0, 7, 15);
+
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { wrap.innerHTML = `<div class="flex items-center justify-center h-full text-forest font-bold">WebGL tidak didukung pada perangkat ini.</div>`; return; }
+  renderer.setSize(w, h);
+  wrap.innerHTML = '';
+  wrap.appendChild(renderer.domElement);
+
+  const sun = new THREE.DirectionalLight(0xfff4d6, 1.15);
+  sun.position.set(10, 16, 8);
+  scene.add(sun, new THREE.AmbientLight(0xffffff, 0.55));
+
+  // Ground Island
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(11, 10.5, 0.8, 36), new THREE.MeshStandardMaterial({ color: 0x6ea36a }));
+  ground.position.y = -0.4;
+  scene.add(ground);
+
+  // Small Pond for Teratai
+  const pond = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.15, 24), new THREE.MeshStandardMaterial({ color: 0x3a86a8, roughness: 0.2 }));
+  pond.position.set(4.5, 0.01, 3.2);
+  scene.add(pond);
+
+  // Populate 15 stylized 3D plants in a ring
+  const worldGroup = new THREE.Group();
+  GARDEN_PLANTS.forEach((p, i) => {
+    const ang = (i / GARDEN_PLANTS.length) * Math.PI * 2;
+    const rad = p.id === 'teratai' ? 0 : 6.2 + (i % 2) * 1.4;
+    const x = p.id === 'teratai' ? 4.5 : Math.cos(ang) * rad;
+    const z = p.id === 'teratai' ? 3.2 : Math.sin(ang) * rad;
+
+    const plantObj = new THREE.Group();
+    const trunkH = p.height * 0.55;
+    if (p.height > 0.6) {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, trunkH, 8), new THREE.MeshStandardMaterial({ color: 0x6b5442 }));
+      trunk.position.y = trunkH / 2;
+      plantObj.add(trunk);
+    }
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(p.height * 0.28 + 0.25, 0), new THREE.MeshStandardMaterial({ color: p.color }));
+    crown.position.y = trunkH + 0.25;
+    plantObj.add(crown);
+
+    plantObj.position.set(x, 0, z);
+    worldGroup.add(plantObj);
+  });
+  scene.add(worldGroup);
+
+  let isDragging = false, prevX = 0;
+  wrap.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  wrap.addEventListener('pointermove', (e) => { if (isDragging) { worldGroup.rotation.y += (e.clientX - prevX) * 0.008; prevX = e.clientX; } });
+  wrap.addEventListener('wheel', (e) => { e.preventDefault(); camera.position.z = Math.max(8, Math.min(24, camera.position.z + e.deltaY * 0.01)); }, { passive: false });
+
+  let animId;
+  function animate() {
+    animId = requestAnimationFrame(animate);
+    if (!isDragging) worldGroup.rotation.y += 0.002;
+    renderer.render(scene, camera);
+  }
+  animate();
+  cleanupCallbacks.push(() => { cancelAnimationFrame(animId); renderer.dispose(); });
+}
+
+/* ==========================================================================
+   5. 6 GAME EDUKASI INTERAKTIF
+   ========================================================================== */
+const GAMES_LIST = [
+  { id: 1, title: 'Plant Anatomy Challenge', desc: 'Cocokkan bagian tumbuhan (Akar, Batang, Daun, Bunga, Buah) dengan fungsinya.', icon: 'fa-puzzle-piece', color: 'from-forest to-emerald-600' },
+  { id: 2, title: 'Misteri Kebun Botani', desc: 'Misi detektif menemukan 5 tanaman rahasia dari petunjuk cirinya.', icon: 'fa-magnifying-glass-location', color: 'from-deep to-forest' },
+  { id: 3, title: 'Plant Growing Simulator', desc: 'Pilih biji, media tanam, siram air, atur cahaya & pupuk hingga panen!', icon: 'fa-seedling', color: 'from-emerald-700 to-sage' },
+  { id: 4, title: 'Kelompokkan Tumbuhan', desc: 'Klasifikasikan tumbuhan ke kategori berbunga, berbuah, pohon besar, atau air.', icon: 'fa-boxes-stacked', color: 'from-earth to-forest' },
+  { id: 5, title: 'Petualangan Perkembangbiakan', desc: 'Tebak cara berkembang biak tumbuhan: Generatif atau Vegetatif.', icon: 'fa-arrows-spin', color: 'from-amber-600 to-forest' },
+  { id: 6, title: 'Misi Penyelamatan Tanaman', desc: 'Selamatkan tanaman layu & kurang nutrisi dengan tindakan tepat.', icon: 'fa-shield-heart', color: 'from-sky-700 to-forest' }
+];
+
+function renderGamesMenu(container) {
+  container.innerHTML = `
+    <div class="page-section space-y-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-forest">Arena Bermain Edukatif</p>
+        <h2 class="text-3xl font-extrabold text-deep">6 Game Edukasi Interaktif</h2>
+        <p class="text-sm text-earth">Mainkan semua game untuk mengumpulkan bintang dan membuka lencana!</p>
+      </div>
+      <div id="game-stage" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${GAMES_LIST.map(g => {
+          const played = state.playedGames.includes(g.id);
+          return `
+            <div onclick="launchGame(${g.id})" class="card-lift cursor-pointer bg-white rounded-3xl p-6 border ${played ? 'border-forest/50' : 'border-sage/30'} shadow-card flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center text-xl shadow">
+                    <i class="fa-solid ${g.icon}"></i>
+                  </div>
+                  ${played ? '<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sage/30 text-forest">Pernah Dimainkan ✓</span>' : ''}
+                </div>
+                <h3 class="font-extrabold text-lg text-deep">${g.title}</h3>
+                <p class="text-xs text-earth mt-1 leading-relaxed">${g.desc}</p>
+              </div>
+              <button class="w-full py-2.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest font-bold text-xs transition">
+                Mainkan Game →
+              </button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function markGamePlayed(id) {
+  if (!state.playedGames.includes(id)) {
+    state.playedGames.push(id);
+    state.stars += 15;
+    saveState();
+    showToast('Game selesai! Kamu mendapat +15 Bintang!', 'success');
+  }
+}
+
+function launchGame(id) {
+  const stage = document.getElementById('game-stage');
+  stage.className = 'bg-white rounded-3xl p-6 sm:p-8 border border-sage/40 shadow-soft';
+  const backBtn = `<button onclick="renderGamesMenu(document.getElementById('app-view'))" class="mb-4 px-4 py-2 rounded-xl bg-cream hover:bg-sage/20 text-xs font-bold text-deep transition">← Kembali ke Menu Game</button>`;
+
+  if (id === 1) {
+    // Plant Anatomy Challenge
+    const qs = [
+      { q: 'Menyerap air dan memperkokoh tumbuhan', ans: 'Akar' },
+      { q: 'Menyalurkan air dari akar ke daun', ans: 'Batang' },
+      { q: 'Tempat terjadinya fotosintesis', ans: 'Daun' },
+      { q: 'Alat perkembangbiakan generatif', ans: 'Bunga' },
+      { q: 'Melindungi biji & cadangan makanan', ans: 'Buah' }
+    ];
+    let idx = 0, score = 0;
+    function renderG1() {
+      if (idx >= qs.length) {
+        markGamePlayed(1); triggerConfetti();
+        stage.innerHTML = `${backBtn}<div class="text-center py-8 space-y-3"><div class="text-5xl text-gold"><i class="fa-solid fa-trophy"></i></div><h3 class="text-2xl font-extrabold text-deep">Skor Akhir: ${score}/50</h3><button onclick="launchGame(1)" class="px-6 py-3 rounded-xl bg-forest text-white font-bold text-sm">Main Lagi</button></div>`;
+        return;
+      }
+      stage.innerHTML = `${backBtn}<div class="space-y-4"><div class="flex justify-between text-xs font-bold text-forest"><span>Soal ${idx+1}/5</span><span>Skor: ${score}</span></div><h3 class="text-xl font-extrabold text-deep">Bagian tumbuhan manakah yang berfungsi:</h3><div class="p-4 rounded-2xl bg-cream text-base font-bold text-deep">"${qs[idx].q}"</div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">${['Akar','Batang','Daun','Bunga','Buah'].map(o => `<button onclick="window._g1Pick('${o}')" class="p-3 rounded-xl bg-white border-2 border-sage/40 hover:border-forest font-bold text-sm transition">${o}</button>`).join('')}</div></div>`;
+    }
+    window._g1Pick = (o) => { if (o === qs[idx].ans) { score += 10; showToast('Benar! +10', 'success'); } else showToast(`Salah! Jawabannya ${qs[idx].ans}`, 'warn'); idx++; renderG1(); };
+    renderG1();
+  } else if (id === 2) {
+    // Misteri Kebun Botani
+    const riddles = [
+      { clue: 'Aku hidup mengapung di kolam, daun-daunku lebar dan bungaku indah berwarna merah muda.', ans: 'Teratai' },
+      { clue: 'Aku menghasilkan rimpang di dalam tanah untuk obat penghangat tubuh.', ans: 'Jahe' },
+      { clue: 'Aku berkembang biak dengan tunas di samping indukku dan buahku kuning manis.', ans: 'Pisang' },
+      { clue: 'Bungaku besar berwarna kuning cerah dan selalu menghadap arah matahari.', ans: 'Bunga Matahari' },
+      { clue: 'Batangku berkayu besar, buahku sangat manis, dan daunku menyirip.', ans: 'Pohon Mangga' }
+    ];
+    let idx = 0, score = 0;
+    function renderG2() {
+      if (idx >= riddles.length) {
+        markGamePlayed(2); triggerConfetti();
+        stage.innerHTML = `${backBtn}<div class="text-center py-8 space-y-3"><h3 class="text-2xl font-extrabold text-deep">Misi Detektif Selesai! Skor: ${score}/50</h3><button onclick="launchGame(2)" class="px-6 py-3 rounded-xl bg-forest text-white font-bold text-sm">Main Lagi</button></div>`;
+        return;
+      }
+      stage.innerHTML = `${backBtn}<div class="space-y-4"><div class="text-xs font-bold text-forest">Tebakan ${idx+1}/5 • Skor: ${score}</div><div class="p-5 rounded-2xl bg-forest/5 border border-forest/20 font-bold text-deep text-base">"${riddles[idx].clue}"</div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${['Teratai','Jahe','Pisang','Bunga Matahari','Pohon Mangga'].map(o => `<button onclick="window._g2Pick('${o}')" class="p-3 rounded-xl bg-white border border-sage/40 hover:bg-forest hover:text-white font-bold text-sm transition">${o}</button>`).join('')}</div></div>`;
+    }
+    window._g2Pick = (o) => { if (o === riddles[idx].ans) { score += 10; showToast('Tepat sekali!', 'success'); } else showToast(`Jawabannya ${riddles[idx].ans}`, 'warn'); idx++; renderG2(); };
+    renderG2();
+  } else if (id === 3) {
+    // Plant Growing Simulator
+    let growth = 10, seed = 'Jagung';
+    function renderG3() {
+      stage.innerHTML = `${backBtn}<div class="space-y-5 text-center"><h3 class="text-2xl font-extrabold text-deep">Plant Growing Simulator (${seed})</h3><div class="flex justify-center gap-2">${['Jagung','Cabai','Matahari'].map(s => `<button onclick="window._g3Seed('${s}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${seed===s?'bg-forest text-white':'bg-cream'}">${s}</button>`).join('')}</div><div class="text-6xl py-4">${growth < 35 ? '🌰' : growth < 70 ? '🌱' : growth < 100 ? '🌿' : '🌻'}</div><div class="w-full max-w-md mx-auto h-4 bg-cream rounded-full overflow-hidden border"><div class="h-full bg-forest transition-all" style="width:${growth}%"></div></div><div class="text-sm font-bold text-forest">Pertumbuhan: ${growth}%</div><div class="flex flex-wrap justify-center gap-2"><button onclick="window._g3Grow(20)" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold">💧 Siram Air</button><button onclick="window._g3Grow(20)" class="px-4 py-2.5 rounded-xl bg-gold text-deep text-xs font-bold">☀️ Cahaya</button><button onclick="window._g3Grow(25)" class="px-4 py-2.5 rounded-xl bg-forest text-white text-xs font-bold">🌿 Pupuk</button></div></div>`;
+    }
+    window._g3Seed = (s) => { seed = s; growth = 10; renderG3(); };
+    window._g3Grow = (d) => { growth = Math.min(100, growth + d); if (growth >= 100) { markGamePlayed(3); triggerConfetti(); showToast('Selamat! Tanamanmu tumbuh dewasa!', 'success'); } renderG3(); };
+    renderG3();
+  } else if (id === 4) {
+    // Kelompokkan Tumbuhan
+    const items = [
+      { n: 'Teratai', cats: ['Tumbuhan Air', 'Berbunga'] },
+      { n: 'Pohon Mangga', cats: ['Pohon Besar', 'Berbuah', 'Berbunga'] },
+      { n: 'Sirih', cats: ['Merambat'] },
+      { n: 'Bunga Mawar', cats: ['Berbunga'] }
+    ];
+    let idx = 0, score = 0;
+    function renderG4() {
+      if (idx >= items.length) {
+        markGamePlayed(4); triggerConfetti();
+        stage.innerHTML = `${backBtn}<div class="text-center py-8"><h3 class="text-2xl font-extrabold text-deep">Selesai! Skor: ${score}/40</h3><button onclick="launchGame(4)" class="mt-4 px-6 py-3 rounded-xl bg-forest text-white font-bold text-sm">Main Lagi</button></div>`;
+        return;
+      }
+      stage.innerHTML = `${backBtn}<div class="space-y-4"><h3 class="text-xl font-extrabold text-deep">Kelompokkan: <span class="text-forest">${items[idx].n}</span></h3><div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${['Tumbuhan Air','Pohon Besar','Berbuah','Berbunga','Merambat'].map(c => `<button onclick="window._g4Pick('${c}')" class="p-3 rounded-xl bg-cream hover:bg-forest hover:text-white font-bold text-sm transition">${c}</button>`).join('')}</div></div>`;
+    }
+    window._g4Pick = (c) => { if (items[idx].cats.includes(c)) { score += 10; showToast('Benar!', 'success'); } else showToast('Coba kategori yang lebih sesuai.', 'warn'); idx++; renderG4(); };
+    renderG4();
+  } else if (id === 5) {
+    // Petualangan Perkembangbiakan
+    const items = [
+      { n: 'Pisang', ans: 'Vegetatif' },
+      { n: 'Mangga (dari biji)', ans: 'Generatif' },
+      { n: 'Kentang', ans: 'Vegetatif' },
+      { n: 'Jahe', ans: 'Vegetatif' },
+      { n: 'Jagung', ans: 'Generatif' }
+    ];
+    let idx = 0, score = 0;
+    function renderG5() {
+      if (idx >= items.length) {
+        markGamePlayed(5); triggerConfetti();
+        stage.innerHTML = `${backBtn}<div class="text-center py-8"><h3 class="text-2xl font-extrabold text-deep">Hebat! Skor: ${score}/50</h3><button onclick="launchGame(5)" class="mt-4 px-6 py-3 rounded-xl bg-forest text-white font-bold text-sm">Main Lagi</button></div>`;
+        return;
+      }
+      stage.innerHTML = `${backBtn}<div class="space-y-4 text-center"><h3 class="text-xl font-extrabold text-deep">Bagaimana <span class="text-forest">${items[idx].n}</span> berkembang biak?</h3><div class="flex justify-center gap-4 pt-2"><button onclick="window._g5Pick('Generatif')" class="px-8 py-4 rounded-2xl bg-gold text-deep font-extrabold text-base hover:bg-amber-300">Generatif (Biji)</button><button onclick="window._g5Pick('Vegetatif')" class="px-8 py-4 rounded-2xl bg-forest text-white font-extrabold text-base hover:bg-deep">Vegetatif (Bagian Tubuh)</button></div></div>`;
+    }
+    window._g5Pick = (a) => { if (a === items[idx].ans) { score += 10; showToast('Benar!', 'success'); } else showToast(`Yang benar: ${items[idx].ans}`, 'warn'); idx++; renderG5(); };
+    renderG5();
+  } else if (id === 6) {
+    // Misi Penyelamatan Tanaman
+    const cases = [
+      { c: 'Daun tanaman cabai layu dan tanahnya sangat kering.', ans: 'Siram air secukupnya' },
+      { c: 'Area sekitar tanaman dipenuhi rumput liar (gulma).', ans: 'Siangi gulma' },
+      { c: 'Tanaman pucat dan kurus karena disimpan di gudang gelap.', ans: 'Pindahkan ke cahaya matahari' }
+    ];
+    let idx = 0, score = 0;
+    function renderG6() {
+      if (idx >= cases.length) {
+        markGamePlayed(6); triggerConfetti();
+        stage.innerHTML = `${backBtn}<div class="text-center py-8"><h3 class="text-2xl font-extrabold text-deep">Semua Tanaman Terselamatkan! Skor: ${score}/30</h3><button onclick="launchGame(6)" class="mt-4 px-6 py-3 rounded-xl bg-forest text-white font-bold text-sm">Main Lagi</button></div>`;
+        return;
+      }
+      stage.innerHTML = `${backBtn}<div class="space-y-4"><div class="p-4 rounded-2xl bg-amber-50 border border-gold text-deep font-bold">${cases[idx].c}</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${['Siram air secukupnya','Siangi gulma','Pindahkan ke cahaya matahari'].map(o => `<button onclick="window._g6Pick('${o}')" class="p-3.5 rounded-xl bg-white border border-sage/40 hover:bg-forest hover:text-white font-bold text-xs transition">${o}</button>`).join('')}</div></div>`;
+    }
+    window._g6Pick = (o) => { if (o === cases[idx].ans) { score += 10; showToast('Tindakan tepat! Tanaman selamat!', 'success'); } else showToast(`Sebaiknya: ${cases[idx].ans}`, 'warn'); idx++; renderG6(); };
+    renderG6();
+  }
+}
+
+/* ==========================================================================
+   6. KUIS & EVALUASI (20 SOAL)
+   ========================================================================== */
+let quizState = { active: false, idx: 0, answers: [], timerOn: true, seconds: 0, timerId: null };
+
+function renderQuiz(container) {
+  if (!quizState.active) {
+    container.innerHTML = `
+      <div class="page-section space-y-6">
+        <div class="bg-white rounded-3xl p-8 border border-sage/30 shadow-soft text-center space-y-5 max-w-2xl mx-auto">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gold/25 text-forest flex items-center justify-center text-3xl"><i class="fa-solid fa-clipboard-question"></i></div>
+          <h2 class="text-3xl font-extrabold text-deep">Kuis & Evaluasi (20 Soal)</h2>
+          <p class="text-sm text-earth leading-relaxed">Terbagi dalam 4 kategori: Mengenal Tumbuhan, Bagian & Fungsi, Fotosintesis & Kebutuhan, serta Perkembangbiakan & Perawatan. Dilengkapi pembahasan lengkap setiap soal!</p>
+          <div class="flex items-center justify-center gap-3 text-sm font-semibold text-deep">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${quizState.timerOn ? 'checked' : ''} onchange="quizState.timerOn=this.checked" class="w-4 h-4 accent-forest" /> Aktifkan Timer</label>
+          </div>
+          <button onclick="startQuiz()" class="px-8 py-3.5 rounded-2xl bg-forest text-white font-extrabold text-sm hover:bg-deep shadow-card transition">Mulai Kuis Sekarang →</button>
+          ${state.quizHistory.length > 0 ? `<div class="pt-4 border-t border-sage/30 text-left"><h4 class="text-xs font-bold uppercase text-earth mb-2">Riwayat Skor Terbaik</h4><div class="flex flex-wrap gap-2">${state.quizHistory.slice(-5).map(h => `<span class="px-3 py-1 rounded-full bg-cream text-xs font-bold text-forest">${h.score}/100 (${h.date})</span>`).join('')}</div></div>` : ''}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (quizState.idx >= QUIZ_QUESTIONS.length) {
+    finishQuiz(container);
+    return;
+  }
+
+  const q = QUIZ_QUESTIONS[quizState.idx];
+  const pct = Math.round(((quizState.idx) / QUIZ_QUESTIONS.length) * 100);
+
+  let inputHTML = '';
+  if (q.type === 'mcq' || q.type === 'match' || q.type === 'order') {
+    inputHTML = `<div class="grid grid-cols-1 gap-2.5">${q.opts.map((o, i) => `<button onclick="submitQuizAnswer(${i})" class="text-left p-4 rounded-2xl bg-cream hover:bg-forest hover:text-white border border-sage/40 font-semibold text-sm transition">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>`;
+  } else if (q.type === 'tf') {
+    inputHTML = `<div class="grid grid-cols-2 gap-4"><button onclick="submitQuizAnswer('Benar')" class="p-5 rounded-2xl bg-emerald-50 hover:bg-forest hover:text-white border border-forest/30 font-extrabold text-base transition">BENAR ✓</button><button onclick="submitQuizAnswer('Salah')" class="p-5 rounded-2xl bg-red-50 hover:bg-red-600 hover:text-white border border-red-200 font-extrabold text-base transition">SALAH ✗</button></div>`;
+  } else {
+    inputHTML = `<div class="flex gap-2"><input id="quiz-short-input" type="text" placeholder="Ketik jawaban singkatmu..." class="flex-1 p-3.5 rounded-2xl bg-cream border border-sage/40 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-forest/30" /><button onclick="submitQuizAnswer(document.getElementById('quiz-short-input').value)" class="px-6 py-3.5 rounded-2xl bg-forest text-white font-bold text-sm">Kirim</button></div>`;
+  }
+
+  container.innerHTML = `
+    <div class="page-section max-w-3xl mx-auto space-y-5">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-soft space-y-5">
+        <div class="flex items-center justify-between text-xs font-bold text-forest">
+          <span class="px-3 py-1 rounded-full bg-sage/25">${q.cat}</span>
+          <span>Soal ${quizState.idx + 1} / ${QUIZ_QUESTIONS.length} ${quizState.timerOn ? `• ${quizState.seconds}s` : ''}</span>
+        </div>
+        <div class="w-full h-2.5 bg-cream rounded-full overflow-hidden"><div class="h-full bg-forest transition-all" style="width:${pct}%"></div></div>
+        <h3 class="text-lg sm:text-xl font-extrabold text-deep leading-snug">${q.q}</h3>
+        ${inputHTML}
+      </div>
+    </div>
+  `;
+}
+
+function startQuiz() {
+  quizState = { active: true, idx: 0, answers: [], timerOn: quizState.timerOn, seconds: 0, timerId: null };
+  if (quizState.timerOn) {
+    quizState.timerId = setInterval(() => { quizState.seconds++; }, 1000);
+    cleanupCallbacks.push(() => clearInterval(quizState.timerId));
+  }
+  renderQuiz(document.getElementById('app-view'));
+}
+
+function submitQuizAnswer(val) {
+  const q = QUIZ_QUESTIONS[quizState.idx];
+  const isCorrect = q.type === 'short' ? String(val).trim().toLowerCase() === q.ans.toLowerCase() : val === q.ans;
+  quizState.answers.push({ q: q.q, correct: isCorrect, exp: q.exp });
+  quizState.idx++;
+  renderQuiz(document.getElementById('app-view'));
+}
+
+function finishQuiz(container) {
+  if (quizState.timerId) clearInterval(quizState.timerId);
+  const rightCount = quizState.answers.filter(a => a.correct).length;
+  const score = Math.round((rightCount / QUIZ_QUESTIONS.length) * 100);
+  const cat = score >= 85 ? 'Sangat Baik 🌟' : score >= 70 ? 'Baik 👍' : 'Perlu Belajar Lagi 💪';
+
+  if (score > state.bestQuizScore) state.bestQuizScore = score;
+  state.stars += Math.round(score / 5);
+  state.quizHistory.push({ score, date: new Date().toLocaleDateString('id-ID') });
+  saveState();
+  triggerConfetti();
+
+  container.innerHTML = `
+    <div class="page-section max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl p-8 border border-sage/30 shadow-soft text-center space-y-3">
+        <div class="text-5xl text-gold"><i class="fa-solid fa-trophy"></i></div>
+        <h2 class="text-3xl font-extrabold text-deep">Skor Akhir: ${score} / 100</h2>
+        <p class="text-sm font-bold text-forest">${cat} • Benar ${rightCount} dari 20 soal</p>
+        <button onclick="quizState.active=false; renderQuiz(document.getElementById('app-view'))" class="mt-3 px-6 py-3 rounded-2xl bg-forest text-white font-bold text-sm hover:bg-deep">Ulangi Kuis</button>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-sage/30 shadow-card space-y-3">
+        <h3 class="font-extrabold text-deep text-lg">Pembahasan Lengkap</h3>
+        ${quizState.answers.map((a, i) => `
+          <div class="p-3.5 rounded-2xl border text-xs sm:text-sm ${a.correct ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}">
+            <div class="font-bold text-deep">${i+1}. ${a.q} — <span class="${a.correct ? 'text-forest' : 'text-red-700'}">${a.correct ? 'Benar ✓' : 'Salah ✗'}</span></div>
+            <div class="text-earth mt-1">${a.exp}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   7. GLOSARIUM & GALERI TUMBUHAN
+   ========================================================================== */
+function renderGlossary(container) {
+  container.innerHTML = `
+    <div class="page-section space-y-8">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-forest">Kamus Botani</p>
+        <h2 class="text-3xl font-extrabold text-deep">Glosarium & Galeri Tumbuhan</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${GLOSSARY.map(g => `
+          <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card">
+            <h3 class="font-extrabold text-forest text-base mb-1">${g.term}</h3>
+            <p class="text-xs text-earth leading-relaxed">${g.def}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div>
+        <h3 class="text-2xl font-extrabold text-deep mb-4">Galeri Tumbuhan</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${GARDEN_PLANTS.map(p => `
+            <div class="bg-white rounded-2xl p-5 border border-sage/30 shadow-card flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-white" style="background:${p.color}"><i class="fa-solid fa-leaf"></i></div>
+              <div>
+                <h4 class="font-extrabold text-deep text-sm">${p.name}</h4>
+                <p class="text-[11px] font-semibold text-forest">${p.habitat}</p>
+                <p class="text-xs text-earth mt-1">${p.desc}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ==========================================================================
+   8. CATATAN BELAJAR, REFLEKSI & PROFIL PENGEMBANG (UNDIKSHA)
+   ========================================================================== */
+function renderNotesAndProfile(container) {
+  const checks = [
+    'Saya memahami ciri-ciri tumbuhan sebagai makhluk hidup.',
+    'Saya dapat menyebutkan fungsi akar, batang, daun, bunga, dan buah.',
+    'Saya mengerti proses fotosintesis menghasilkan gula dan oksigen.',
+    'Saya berkomitmen merawat tumbuhan di rumah dan sekolah.'
+  ];
+
+  container.innerHTML = `
+    <div class="page-section space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Personal Notes -->
+        <div class="bg-white rounded-3xl p-6 border border-sage/30 shadow-soft space-y-4">
+          <h3 class="text-xl font-extrabold text-deep flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-forest"></i> Catatan Belajar Pribadi</h3>
+          <textarea id="student-notes" rows="6" placeholder="Tuliskan hal menarik yang kamu pelajari hari ini..." class="w-full p-4 rounded-2xl bg-cream border border-sage/40 text-sm focus:outline-none focus:ring-2 focus:ring-forest/30">${state.notes}</textarea>
+          <button onclick="state.notes=document.getElementById('student-notes').value; saveState(); showToast('Catatan berhasil disimpan!', 'success')" class="px-5 py-2.5 rounded-xl bg-forest text-white text-xs font-bold hover:bg-deep transition">Simpan Catatan</button>
+        </div>
+
+        <!-- Reflection -->
+        <div class="bg-white rounded-3xl p-6 border border-sage/30 shadow-soft space-y-4">
+          <h3 class="text-xl font-extrabold text-deep flex items-center gap-2"><i class="fa-solid fa-heart text-gold"></i> Refleksi Belajar</h3>
+          <div class="space-y-2">
+            ${checks.map((c, i) => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-cream cursor-pointer text-xs font-semibold text-deep">
+                <input type="checkbox" ${state.reflection.checks[i] ? 'checked' : ''} onchange="state.reflection.checks[${i}]=this.checked; saveState();" class="mt-0.5 accent-forest" />
+                <span>${c}</span>
+              </label>
+            `).join('')}
+          </div>
+          <input type="text" value="${state.reflection.answer}" onchange="state.reflection.answer=this.value; saveState();" placeholder="Satu aksi merawat tumbuhan yang akan kulakukan minggu ini..." class="w-full p-3 rounded-xl bg-cream border border-sage/40 text-xs" />
+        </div>
+      </div>
+
+      <!-- Developer Profile Card (Editable) -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <img
+              src="${state.customLogo || 'image_2.png'}"
+              onerror="this.src='https://placehold.co/64x64/183A2D/E6BD62?text=UNDIKSHA'"
+              alt="Logo Undiksha"
+              class="w-14 h-14 rounded-xl bg-white p-1 border border-sage/40 object-contain shadow-sm"
+            />
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-forest">Profil Pengembang</span>
+              <h3 class="text-xl font-extrabold text-deep">${state.profile.university}</h3>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-cream hover:bg-sage/25 border border-sage/40 text-xs font-bold text-deep transition flex items-center gap-1.5">
+              <i class="fa-solid fa-image text-forest"></i> Ubah Logo
+              <input type="file" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event, 'logo')" />
+            </label>
+            <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-cream hover:bg-forest hover:text-white border border-sage/40 text-xs font-bold transition">
+              <i class="fa-solid fa-pen mr-1"></i> Edit Profil
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-44 h-44 rounded-3xl overflow-hidden shadow-card border-4 border-cream bg-sage/20">
+              <img
+                src="${state.customPhoto || 'image_18fa18.jpg'}"
+                onerror="this.src='https://placehold.co/220x220/A5B99F/183A2D?text=Pengembang'"
+                alt="Foto Pengembang"
+                class="w-full h-full object-cover object-top"
+              />
+            </div>
+            <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-forest text-white hover:bg-deep text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-camera text-gold"></i> Ubah Foto Profil
+              <input type="file" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event, 'photo')" />
+            </label>
+          </div>
+          <div class="md:col-span-2 space-y-2 text-sm">
+            <div class="text-2xl font-extrabold text-deep">${state.profile.name}</div>
+            <div class="text-xs font-bold text-forest">${state.profile.prodi} • NIM ${state.profile.nim}</div>
+            <p class="text-earth leading-relaxed pt-1">${state.profile.bio}</p>
+            <div class="text-xs text-deep pt-2"><i class="fa-solid fa-envelope text-forest mr-1.5"></i>${state.profile.email}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openEditProfileModal() {
+  openModal(`
+    <h3 class="text-xl font-extrabold text-deep mb-4">Perbarui Profil Pengembang</h3>
+    <div class="space-y-3 text-sm">
+      <input id="pf-name" value="${state.profile.name}" placeholder="Nama Lengkap" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-nim" value="${state.profile.nim}" placeholder="NIM" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-prodi" value="${state.profile.prodi}" placeholder="Program Studi" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <input id="pf-email" value="${state.profile.email}" placeholder="Email" class="w-full p-3 rounded-xl bg-cream border border-sage/40" />
+      <textarea id="pf-bio" rows="3" class="w-full p-3 rounded-xl bg-cream border border-sage/40">${state.profile.bio}</textarea>
+      <button onclick="saveProfile()" class="w-full py-3 rounded-xl bg-forest text-white font-bold">Simpan Perubahan</button>
+    </div>
+  `);
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('pf-name').value;
+  state.profile.nim = document.getElementById('pf-nim').value;
+  state.profile.prodi = document.getElementById('pf-prodi').value;
+  state.profile.email = document.getElementById('pf-email').value;
+  state.profile.bio = document.getElementById('pf-bio').value;
+  saveState();
+  closeModal();
+  renderNotesAndProfile(document.getElementById('app-view'));
+  showToast('Profil pengembang diperbarui!', 'success');
+}
+
+/* ==========================================================================
+   CONFETTI EFFECT
+   ========================================================================== */
+function triggerConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const pieces = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 100,
+    s: 6 + Math.random() * 6,
+    vy: 3 + Math.random() * 4,
+    vx: (Math.random() - 0.5) * 4,
+    c: ['#234B3B', '#E6BD62', '#A5B99F', '#FFFFFF'][Math.floor(Math.random() * 4)]
+  }));
+  let frame = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.vy; p.x += p.vx;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+    });
+    if (++frame < 120) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  step();
+}
+
+/* ==========================================================================
+   INIT APP
+   ========================================================================== */
+window.onload = function () {
+  applyCustomMedia();
+  updateGlobalUI();
+  navigate(state.currentPage || 'home');
+};
+</script>
+</body>
+</html>
